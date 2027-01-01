@@ -189,3 +189,18 @@ it("tarmoqdan kelgan buzuq xabar o'tmaydi, ism tozalanadi", () => {
   expect(cleanName('  Ali\u202e \u0000 <b>botir</b> juda uzun ism')).toBe('Ali <b>botir</b>');
   expect([cleanName(''), cleanName(7), cleanName('\u200b')]).toEqual(['Mehmon', 'Mehmon', 'Mehmon']);
 });
+
+it("bir manzildan ochilgan bo'sh xonalar cheklangan, egasi ketgani o'rnini beradi", () => {
+  const got: ToClient[] = [], hall = new Hall((_, m) => { got.push(m); }), ids: string[] = [];
+  const host = (ip: string) => { const id = hall.admit(null, 'A', ip); got.length = 0; hall.handle(id, { t: 'yarat', rejim: 'mavj', xarita: 'borsakelmas' as never }); return id; };
+  for (let k = 0; k < 20; k++) ids.push(host('1.1.1.1'));
+  host('1.1.1.1');
+  expect(got).toContainEqual({ t: 'xato', sabab: 'toldi' });
+  host('2.2.2.2');
+  expect(got.at(-1)).toMatchObject({ t: 'xona' });
+  hall.drop(ids[3]);
+  host('1.1.1.1');
+  expect(got.at(-1)).toMatchObject({ t: 'xona' });
+  expect(hall.counts.xona).toBe(21);
+  expect(JSON.stringify(hall.save())).not.toContain('1.1.1.1');
+});

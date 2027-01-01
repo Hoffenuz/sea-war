@@ -119,7 +119,8 @@ O'lchangan: o'rtacha xabar 68 bayt, 8×8 jang boshidan oxirigacha ikkala o'yinch
 - **Holati:** `npm run serverga` oxirida chiqadi yoki serverda `curl 127.0.0.1:8787/holat` (ulanganlar, janglar, xotira). Jurnal: `ssh vps2 journalctl -u mavj`.
 - **Server manzili** ochiq repozitoriyda yozilmaydi: u Cloudflare'dagi `SERVER` sirida, SSH nomi `vps2` esa shu kompyuterdagi `~/.ssh/config` da.
 - **Serverda nima qo'shildi:** `/opt/mavj` (o'z Node'i bilan), [mavj.service](../server/mavj.service) va Caddyfile oxiridagi [bitta blok](../server/Caddyfile.qism); eskisining nusxasi `Caddyfile.mavjdan-oldin`. Boshqa xizmatlarga tegilmagan.
-- **Chegaralar:** xizmatga 200 MB xotira, jami 1500 ulanish, bir manzildan 24 ta, sekundiga 6 xabar, xabar 2 KB gacha.
+- **Chegaralar:** xizmatga 200 MB xotira, jami 1500 ulanish, bir manzildan 60 ta ulanish va 20 ta kutayotgan xona, sekundiga 6 xabar, xabar 2 KB gacha.
+- **Sir:** server faqat sayt funksiyasidan kelgan ulanishni qabul qiladi. Ikkalasida bir xil `KALIT` turadi: Cloudflare'da sir sifatida, serverda `/etc/mavj.env` da. O'yinchi manziliga ham faqat shu sir bilan ishoniladi.
 - **Yuk sinovi:** `PER_IP=500 npm run server`, boshqa oynada `node tools/yuk/yuk.mjs` ([fayl](../tools/yuk/yuk.mjs)).
 
 ## Saqlash

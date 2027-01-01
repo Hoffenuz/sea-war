@@ -1,5 +1,6 @@
 // Onlayn server: WebSocket ulanishlari, chegaralar va holatni diskka saqlash. Jang mantig'i zal.ts da.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { type WebSocket, WebSocketServer } from 'ws';
@@ -8,7 +9,10 @@ import { Hall, MAPS, type Saved } from './zal.ts';
 
 const PORT = Number(process.env.PORT ?? 8787), HOST = process.env.HOST ?? '127.0.0.1', FILE = process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY, 'holat.json') : null;
 const ORIGINS = (process.env.ORIGINS ?? 'https://game.izlanish.uz,https://mavj-dengiz.pages.dev').split(',');
-const PER_IP = Number(process.env.PER_IP ?? 24), MAX_SOCKETS = 1500, BURST = 30, PER_SECOND = 6;
+/** Cloudflare funksiyasi bilan umumiy sir. Berilgan bo'lsa, faqat sayt orqali kirish mumkin */
+const KEY = process.env.KALIT ?? '';
+// Mobil operatorda yuzlab odam bitta manzildan chiqadi, shuning uchun chegara keng
+const PER_IP = Number(process.env.PER_IP ?? 60), MAX_SOCKETS = 1500, BURST = 30, PER_SECOND = 6;
 const log = (...x: unknown[]) => console.log(...x);
 
 interface Link { id: string | null; ip: string; tokens: number; at: number; strikes: number; alive: boolean }
@@ -28,16 +32,31 @@ const http = createServer((req, res) => {
   res.writeHead(ok ? 200 : 404, { 'content-type': 'application/json' }).end(ok ? JSON.stringify({ ok: true, ...hall.counts, xotiraMb: Math.round(process.memoryUsage().rss / 1e6) }) : '{}');
 });
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
-// Cloudflare funksiyasi o'yinchi manzilini shu sarlavhada beradi
-const address = (h: NodeJS.Dict<string | string[]>, direct = '') => String(h['x-mavj-ip'] ?? h['x-forwarded-for'] ?? direct).split(',')[0].trim();
+const hash = (x: unknown) => createHash('sha256').update(String(x ?? '')).digest();
+const trusted = (h: NodeJS.Dict<string | string[]>) => KEY !== '' && timingSafeEqual(hash(h['x-mavj-kalit']), hash(KEY));
+/** x-mavj-ip ga faqat siri to'g'ri kelgan funksiyadan ishoniladi: uni istagan odam yozib yuborishi mumkin */
+const address = (h: NodeJS.Dict<string | string[]>, direct = '') => (trusted(h) ? String(h['x-mavj-ip'] ?? '') : direct).slice(0, 64);
+
+/** Bir manzildan yangi ulanishlar tezligi: uzib-ulab turish ham cheklanadi */
+const arrivals = new Map<string, { tokens: number; at: number }>();
+const tooFast = (ip: string): boolean => {
+  const now = Date.now(), a = arrivals.get(ip) ?? { tokens: PER_IP * 2, at: now };
+  a.tokens = Math.min(PER_IP * 2, a.tokens + ((now - a.at) / 1000) * 2) - 1;
+  a.at = now;
+  arrivals.set(ip, a);
+  return a.tokens < 0;
+};
+setInterval(() => { const old = Date.now() - 5 * 60_000; for (const [ip, a] of arrivals) if (a.at < old) arrivals.delete(ip); }, 60_000);
 const local = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/.test(origin);
 
 http.on('upgrade', (req, socket, head) => {
+  socket.on('error', () => socket.destroy()); // rad etilayotganda uzilib qolsa, server yiqilmasin
   const origin = req.headers.origin ?? '', ip = address(req.headers, req.socket.remoteAddress);
   const refuse = (status: string) => { socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`); };
   if (req.url?.split('?')[0] !== '/jang') return refuse('404 Not Found');
   if (!ORIGINS.includes(origin) && !local(origin)) return refuse('403 Forbidden');
-  if (links.size >= MAX_SOCKETS || (ips.get(ip) ?? 0) >= PER_IP) return refuse('429 Too Many Requests');
+  if (KEY && !trusted(req.headers)) return refuse('403 Forbidden');
+  if (tooFast(ip) || links.size >= MAX_SOCKETS || (ips.get(ip) ?? 0) >= PER_IP) return refuse('429 Too Many Requests');
   wss.handleUpgrade(req, socket, head, (ws) => open(ws, ip));
 });
 
@@ -68,7 +87,7 @@ function open(ws: WebSocket, ip: string): void {
       // Shu o'yinchi boshqa oynadan kirgan bo'lsa, eskisi yopiladi
       const old = m.id ? sockets.get(m.id) : undefined;
       if (old && m.id) { sockets.delete(m.id); say(old, { t: 'xato', sabab: 'almashdi' }); old.close(1000); }
-      link.id = hall.admit(m.id, m.ism);
+      link.id = hall.admit(m.id, m.ism, link.ip);
       sockets.set(link.id, ws);
       hall.greet(link.id);
       return;

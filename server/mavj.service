@@ -5,6 +5,8 @@ After=network.target
 [Service]
 ExecStart=/opt/mavj/node/bin/node --max-old-space-size=96 /opt/mavj/mavj.mjs
 Environment=NODE_ENV=production PORT=8787 HOST=127.0.0.1
+# KALIT=… : Cloudflare funksiyasidagi bilan bir xil
+EnvironmentFile=-/etc/mavj.env
 DynamicUser=yes
 StateDirectory=mavj
 Restart=always

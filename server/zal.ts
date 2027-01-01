@@ -10,10 +10,11 @@ import { type Clock, CODE_LENGTH, CODE_LETTERS, type EndReason, type Ending, typ
 const { placementSec, turnSec, missedTurnsToLose } = config.timers;
 /** Raqib o'qining animatsiyasi va tarmoq kechikishi o'yinchining vaqtidan olinmaydi */
 const WATCH_MS = 3000, NET_MS = 1000;
-const MINUTE = 60_000, MAX_ROOMS = 2000;
+const MINUTE = 60_000, MAX_ROOMS = 2000, WAITING_PER_IP = 20;
 export const MAPS: Record<OnlineMode, readonly MapName[]> = { mavj: config.modes.mavj.maps as MapName[], tezkor: config.modes.tezkor.maps as MapName[] };
 
-interface Person { id: string; ism: string; online: boolean; kod: string | null; wants: OnlineMode | null; seen: number }
+/** manzil faqat xotirada: bir joydan juda ko'p bo'sh xona ochilmasligi uchun, diskka yozilmaydi */
+interface Person { id: string; ism: string; manzil: string; online: boolean; kod: string | null; wants: OnlineMode | null; seen: number }
 interface Room {
   kod: string; ochiq: boolean; rejim: OnlineMode; xarita: MapName; bosqich: Stage; jang: number;
   odam: [string, string | null];
@@ -50,13 +51,13 @@ export class Hall {
   // ------------------------------------------------------------ ulanish
 
   /** Yangi yoki qaytgan o'yinchi. Notanish id qabul qilinmaydi: yangisi beriladi. Ketidan `greet` chaqiriladi */
-  admit(id: string | null, ism: string): string {
+  admit(id: string | null, ism: string, manzil = ''): string {
     let person = id ? this.people.get(id) : undefined;
     if (!person) {
-      person = { id: randomBytes(24).toString('base64url'), ism, online: true, kod: null, wants: null, seen: this.now() };
+      person = { id: randomBytes(24).toString('base64url'), ism, manzil, online: true, kod: null, wants: null, seen: this.now() };
       this.people.set(person.id, person);
     }
-    Object.assign(person, { ism, online: true, seen: this.now() });
+    Object.assign(person, { ism, manzil, online: true, seen: this.now() });
     this.dirty = true;
     return person.id;
   }
@@ -125,7 +126,14 @@ export class Hall {
   private problem(id: string, sabab: Problem): null { this.send(id, { t: 'xato', sabab }); return null; }
 
   private open(person: Person, rejim: OnlineMode, xarita: MapName, ochiq: boolean): Room | null {
-    if (this.rooms.size >= MAX_ROOMS) return this.problem(person.id, 'toldi');
+    const waiting = [...this.rooms.values()].filter((r) => r.bosqich === 'kutish'), host = (r: Room) => this.people.get(r.odam[0]);
+    const near = person.manzil ? waiting.filter((r) => host(r)?.manzil === person.manzil) : [], full = this.rooms.size >= MAX_ROOMS;
+    if (full || near.length >= WAITING_PER_IP) {
+      // Egasi chiqib ketgan eng eski bo'sh xona o'rnini beradi
+      const old = (full ? waiting : near).find((r) => !host(r)?.online && !r.odam[1]);
+      if (!old) return this.problem(person.id, 'toldi');
+      this.close(old);
+    }
     let kod: string;
     do kod = Array.from({ length: CODE_LENGTH }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join(''); while (this.rooms.has(kod));
     const room: Room = {
@@ -325,7 +333,7 @@ export class Hall {
 
   save(): Saved {
     const rooms = [...this.rooms.values()].map((r): SavedRoom => ({ ...r, match: r.match?.save() ?? null }));
-    return { version: 1, people: [...this.people.values()].filter((p) => p.kod), rooms };
+    return { version: 1, people: [...this.people.values()].filter((p) => p.kod).map((p) => ({ ...p, manzil: '' })), rooms };
   }
 
   /** Server qayta ishga tushdi: janglar joyidan davom etadi, hammaga qaytib ulanish uchun vaqt beriladi */
