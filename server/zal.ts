@@ -15,8 +15,9 @@ export const MAPS: Record<OnlineMode, readonly MapName[]> = { mavj: config.modes
 
 /** manzil faqat xotirada: bir joydan juda ko'p bo'sh xona ochilmasligi uchun, diskka yozilmaydi */
 interface Person { id: string; ism: string; manzil: string; online: boolean; kod: string | null; wants: OnlineMode | null; seen: number }
+/** manzil — xonani ochganniki: egasi chiqib ketsa yoki tarmog'i almashsa ham xona o'sha joy hisobida qoladi */
 interface Room {
-  kod: string; ochiq: boolean; rejim: OnlineMode; xarita: MapName; bosqich: Stage; jang: number;
+  kod: string; manzil: string; ochiq: boolean; rejim: OnlineMode; xarita: MapName; bosqich: Stage; jang: number;
   odam: [string, string | null];
   flot: [number[][] | null, number[][] | null];
   yana: [boolean, boolean]; otkaz: [number, number]; ketdi: [boolean, boolean];
@@ -68,6 +69,7 @@ export class Hall {
     this.send(id, { t: 'salom', id, xona: !!room });
     if (room) {
       const me = this.seat(room, id);
+      if (me === 0) room.manzil ||= person.manzil; // server qayta ishga tushgach manzil bo'sh edi
       if (!this.begin(room)) this.tell(room, me, true);
       this.tell(room, other(me));
     }
@@ -126,25 +128,32 @@ export class Hall {
   private problem(id: string, sabab: Problem): null { this.send(id, { t: 'xato', sabab }); return null; }
 
   private open(person: Person, rejim: OnlineMode, xarita: MapName, ochiq: boolean): Room | null {
-    const all = [...this.rooms.values()], host = (r: Room) => this.people.get(r.odam[0]), near = person.manzil ? all.filter((r) => host(r)?.manzil === person.manzil) : [];
-    const full = this.rooms.size >= MAX_ROOMS, waiting = (r: Room) => r.bosqich === 'kutish';
-    if (near.length >= ROOMS_PER_IP) return this.problem(person.id, 'toldi');
-    if (full || near.filter(waiting).length >= WAITING_PER_IP) {
-      // Faqat tashlab ketilgan xona o'rnini beradi: havola yuborish uchun boshqa ilovaga o'tgan odamniki turaveradi
-      const gone = (r: Room) => { const p = host(r); return !p || (!p.online && this.now() - p.seen > AWAY_MS); };
-      const old = (full ? all : near).find((r) => waiting(r) && !r.odam[1] && gone(r));
-      if (!old) return this.problem(person.id, 'toldi');
-      this.close(old);
+    if (!ochiq) {
+      const near = this.near(person), waiting = near.filter((r) => r.bosqich === 'kutish');
+      if (near.length >= ROOMS_PER_IP || (waiting.length >= WAITING_PER_IP && !this.evict(waiting))) return this.problem(person.id, 'toldi');
     }
+    if (!this.space()) return this.problem(person.id, 'toldi');
     let kod: string;
     do kod = Array.from({ length: CODE_LENGTH }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join(''); while (this.rooms.has(kod));
     const room: Room = {
-      kod, ochiq, rejim, xarita, bosqich: 'kutish', jang: 1, odam: [person.id, null], flot: [null, null], yana: [false, false], otkaz: [0, 0], ketdi: [false, false],
+      kod, manzil: person.manzil, ochiq, rejim, xarita, bosqich: 'kutish', jang: 1, odam: [person.id, null], flot: [null, null], yana: [false, false], otkaz: [0, 0], ketdi: [false, false],
       muddat: null, sabab: null, yaratildi: this.now(), tugadi: null, match: null,
     };
     this.rooms.set(kod, room);
     person.kod = kod;
     return room;
+  }
+
+  /** Shu manzildan ochilgan xonalar */
+  private near({ manzil }: Person): Room[] { return manzil ? [...this.rooms.values()].filter((r) => r.manzil === manzil) : []; }
+  private space(): boolean { return this.rooms.size < MAX_ROOMS || this.evict([...this.rooms.values()]); }
+
+  /** Bitta tashlab ketilgan xonani yopadi: hech kim kelmagani yoki tugab, hamma ketgani. Havola yuborish uchun boshqa ilovaga o'tgan odamniki turaveradi */
+  private evict(rooms: Room[]): boolean {
+    const away = (id: string | null) => { const p = id ? this.people.get(id) : null; return !p || (!p.online && this.now() - p.seen > AWAY_MS); };
+    const old = rooms.find((r) => r.bosqich === 'tamom' ? r.odam.every((id, p) => r.ketdi[p] || away(id)) : r.bosqich === 'kutish' && !r.odam[1] && away(r.odam[0]));
+    if (old) this.close(old);
+    return !!old;
   }
 
   private joinable(person: Person, kod: string): Room | null {
@@ -263,16 +272,20 @@ export class Hall {
 
   private search(person: Person, rejim: OnlineMode): void {
     this.leave(person);
-    const list = this.queue[rejim], rival = list.map((id) => this.people.get(id)).find((p) => p?.online && p.id !== person.id);
+    // Chegara har kimning o'ziga: xonasi ko'payib ketgan manzil navbatda turib, boshqalarning izlashini to'sib qo'ymaydi
+    const allowed = (p: Person) => this.near(p).length < ROOMS_PER_IP;
+    if (!allowed(person)) { this.problem(person.id, 'toldi'); return; }
+    const list = this.queue[rejim], rival = list.map((id) => this.people.get(id)).find((p) => p?.online && p.id !== person.id && allowed(p));
     if (!rival) {
       person.wants = rejim;
       list.push(person.id);
       this.send(person.id, { t: 'izlash' });
       return;
     }
+    if (!this.space()) { this.problem(person.id, 'toldi'); return; }
     this.unqueue(rival);
-    const maps = MAPS[rejim], room = this.open(rival, rejim, maps[randomInt(maps.length)], true);
-    if (room) this.seatGuest(room, person); else this.problem(person.id, 'toldi');
+    const maps = MAPS[rejim];
+    this.seatGuest(this.open(rival, rejim, maps[randomInt(maps.length)], true)!, person);
   }
 
   private unqueue(person: Person): void {
@@ -334,7 +347,7 @@ export class Hall {
   // ------------------------------------------------------------ saqlash
 
   save(): Saved {
-    const rooms = [...this.rooms.values()].map((r): SavedRoom => ({ ...r, match: r.match?.save() ?? null }));
+    const rooms = [...this.rooms.values()].map((r): SavedRoom => ({ ...r, manzil: '', match: r.match?.save() ?? null }));
     return { version: 1, people: [...this.people.values()].filter((p) => p.kod).map((p) => ({ ...p, manzil: '' })), rooms };
   }
 
@@ -342,6 +355,6 @@ export class Hall {
   load(saved: Saved): void {
     const now = this.now();
     for (const p of saved.people) this.people.set(p.id, { ...p, online: false, wants: null, seen: now });
-    for (const r of saved.rooms) this.rooms.set(r.kod, { ...r, match: r.match ? Match.load(r.match) : null, muddat: r.muddat === null ? null : Math.max(r.muddat, now + 30_000) });
+    for (const r of saved.rooms) this.rooms.set(r.kod, { ...r, manzil: '', match: r.match ? Match.load(r.match) : null, muddat: r.muddat === null ? null : Math.max(r.muddat, now + 30_000) });
   }
 }

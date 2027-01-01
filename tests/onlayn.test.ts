@@ -210,6 +210,31 @@ it("bir manzildan ochilgan bo'sh xonalar cheklangan, egasi ketgani o'rnini berad
   expect(JSON.stringify(hall.save())).not.toContain('1.1.1.1');
 });
 
+it("xona chegarasi: egasi ketsa ham hisobda qoladi, begonaning izlashini to'smaydi", () => {
+  const last = new Map<string, ToClient>(), hall = new Hall((id, m) => { last.set(id, m); }, () => 1e12), come = (ip: string) => hall.admit(null, 'A', ip);
+  const host = () => { const id = come('1.1.1.1'); hall.handle(id, { t: 'yarat', rejim: 'mavj', xarita: 'borsakelmas' as never }); return id; };
+  const queued = come('1.1.1.1');
+  hall.handle(queued, { t: 'izla', rejim: 'mavj' });
+  // 80 ta jang boshlanadi, keyin egalari tashlab ketadi: mehmonlari hali o'yinda
+  for (let k = 0; k < 80; k++) {
+    const id = host(), m = last.get(id)!, guest = come('3.3.3.3');
+    if (m.t !== 'xona') throw new Error(m.t);
+    hall.handle(guest, { t: 'kir', kod: m.xona.kod, ism: 'B' });
+    for (const p of [id, guest]) hall.handle(p, { t: 'flot', kemalar: randomFleet(mapByName('borsakelmas'), config.modes.mavj.fleet, createRandom(k + 1))!.map((s) => [...s.cells]) });
+    hall.handle(id, { t: 'chiq' });
+    hall.drop(id);
+  }
+  expect(hall.counts.xona).toBe(80);
+  expect(last.get(host())).toEqual({ t: 'xato', sabab: 'toldi' });
+  // Navbatdagi chegaraga yetgan odam o'tkazib yuboriladi: begona xato emas, navbat oladi va keyingi begona bilan uchrashadi
+  const [a, b] = [come('4.4.4.4'), come('5.5.5.5')];
+  hall.handle(a, { t: 'izla', rejim: 'mavj' });
+  expect(last.get(a)).toEqual({ t: 'izlash' });
+  hall.handle(b, { t: 'izla', rejim: 'mavj' });
+  expect([last.get(a), last.get(b)]).toMatchObject([{ t: 'xona' }, { t: 'xona' }]);
+  expect(last.get(queued)).toEqual({ t: 'izlash' });
+});
+
 it("manzil: IPv6 dan faqat uyga berilgan qismi olinadi", () => {
   expect(['::ffff:1.2.3.4', '1.2.3.4', '2a02:1:2:3:4:5:6:7', '2A02:1:2:3::9', '2a02:0001:2::1', '::1', 'x', ''].map(network))
     .toEqual(['1.2.3.4', '1.2.3.4', '2a02:1:2:3::/64', '2a02:1:2:3::/64', '2a02:1:2:0::/64', '0:0:0:0::/64', 'nomalum', 'nomalum']);
