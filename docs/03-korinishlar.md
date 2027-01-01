@@ -65,9 +65,9 @@ Bitta katak = 1 birlik, pog'ona balandligi = 0,42, o'z xaritangizdagi dengiz sat
 
 **Telefon (tik):** bitta taxta butun eniga. O'z navbatingizda raqib taxtasi, raqib navbatida sizniki. Ikkinchisi tepada kichik xarita bo'lib turadi, ustiga bossangiz almashadi. «Otish» tugmasi joyidan yo'qolmaydi, nishon yo'q paytda faqat xiralashadi: taxta sakramaydi.
 
-**To'liq ekran.** Telefonda «Kemalarni joylash» bosilganda o'yin to'liq ekranga o'tadi va tik holatda qulflanadi (Android). Sozlama'dagi «To'liq ekran» buni o'chiradi, tanlov eslab qolinadi. iPhone brauzerida bunday imkon cheklangan: o'yin «Bosh ekranga qo'shish» orqali o'rnatilsa, brauzer qatorisiz ochiladi.
+**To'liq ekran.** Android telefonda ekranga birinchi tegishdayoq o'yin to'liq ekranga o'tadi va o'zi yonlama buriladi. Sozlama'dagi «Telefon» ro'yxatida tik holatni tanlasa ham bo'ladi. Sozlama'dagi «To'liq ekran» buni o'chiradi, tanlov eslab qolinadi. iPhone brauzerida bunday imkon cheklangan: o'yin «Bosh ekranga qo'shish» orqali o'rnatilsa, brauzer qatorisiz ochiladi.
 
-**Yonboshlatilgan telefon.** Tik qulf ishlamagan joyda (oyna rejimi, iPhone) ikkala taxta yonma-yon chiqadi, chetlar yupqalashadi.
+**Yonlama telefon (asosiy holat).** Ikkala taxta yonma-yon chiqadi, chetlar yupqalashadi. iPhone va ilova ichidagi brauzerlar (masalan, Telegram'niki) sahifaga ekranni burishga ruxsat bermaydi: menyuda telefonni yonboshlatish so'raladi, o'yin o'zi moslashadi.
 
 ```
 ┌──────────────────┐

@@ -601,7 +601,7 @@ async function start(): Promise<void> {
   $('natija-menyu').addEventListener('click', () => { dialog.close(); menu(); });
   $('menyuga').addEventListener('click', () => { closeDialogs(); if (phase !== 'jang') { menu(); return; } $('chiqish-gap').textContent = room ? "Hozir chiqsangiz, jangda yutqazgan hisoblanasiz." : "Bosh menyuga chiqilsa, bu jang yo'qoladi."; leave.showModal(); }); // confirm() to'liq ekrandan chiqarib yuboradi
   $('chiqish-ha').addEventListener('click', () => { leave.close(); menu(); });
-  setupScreen($<HTMLButtonElement>('ekran'), $('ekran-izoh'));
+  setupScreen($<HTMLButtonElement>('ekran'), $('ekran-izoh'), $<HTMLSelectElement>('holat'));
   setupDialogs();
   setupSound(sound);
   const store = () => { try { localStorage.setItem(SAVED, JSON.stringify(choice)); } catch { /* yopiq rejimda xotira bo'lmasligi mumkin */ } };

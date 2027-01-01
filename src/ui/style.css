@@ -203,6 +203,10 @@ fieldset label:has(:focus-visible) { outline: 3px solid #fff6dc; outline-offset:
   }
 }
 
+/* O'zi burila olmaydigan telefonda (iPhone) yonboshlatish so'raladi */
+#burish { display: none; position: fixed; z-index: 1; top: calc(env(safe-area-inset-top) + .6rem); left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 1.4rem); margin: 0; padding: .45rem .9rem; text-align: center; text-wrap: balance; font-size: .9375rem; background: var(--siyoh); color: #fbf6ea; border-radius: 3px; pointer-events: none; }
+.bursin.tik[data-faza='menyu'] #burish { display: block; }
+
 /* Kichik ekranda oraliqlar qisqaroq: menyu surilmasdan sig'adi */
 @media (max-width: 40rem), (max-height: 34rem) {
   #menyu, #menyu form { gap: .65rem; }
@@ -212,6 +216,7 @@ fieldset label:has(:focus-visible) { outline: 3px solid #fff6dc; outline-offset:
 
 /* Yonboshlatilgan telefon: chetlar yupqaroq, taxtalarga ko'proq joy */
 @media (max-height: 30rem) and (min-aspect-ratio: 23/20) {
+  :root { font-size: min(16px, 4.05vh, 2vw); } /* past ekranda hammasi birga kichrayadi, hech narsa surilmaydi */
   header { padding-block: .3rem; gap: .5rem; }
   footer { padding-block: .3rem; }
   button, select { min-height: 2.5rem; }
@@ -219,6 +224,8 @@ fieldset label:has(:focus-visible) { outline: 3px solid #fff6dc; outline-offset:
   #navbat { font-size: .875rem; padding-block: .05rem; }
   .flot { flex-wrap: nowrap; padding: .2rem .5rem; font-size: .875rem; gap: .22rem; }
   .kema b { width: .34rem; height: .5rem; }
+  #burish { display: none !important; }
+  #navbat, #menyu-osti button { white-space: nowrap; }
   #menyu { width: min(25rem, 48vw); max-height: calc(100dvh - 1rem); left: max(1rem, env(safe-area-inset-left)); padding: .55rem 1rem; }
   #menyu fieldset label { min-height: 2.5rem; padding-block: .1rem; }
   #menyu > p { display: none; }

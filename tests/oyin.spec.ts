@@ -198,6 +198,29 @@ test.describe('telefon', () => {
     expect(problems).toEqual([]);
   });
 
+  test('birinchi tegishda o\'zi yonlama buriladi; burib bo\'lmasa yonboshlatish so\'raladi; tik holat tanlansa saqlanadi', async ({ page }) => {
+    // Kompyuterdagi Chrome ekranni burmaydi: nima so'ralgani yozib olinadi
+    await page.addInitScript(() => { const asked: string[] = []; Object.assign(window, { asked }); (ScreenOrientation.prototype as unknown as { lock(to: string): Promise<void> }).lock = async (to) => { asked.push(to); if (sessionStorage.getItem('rad')) throw new Error('mumkin emas'); }; });
+    const problems = await open(page, '&webgl'), asked = () => page.evaluate(() => (window as unknown as { asked: string[] }).asked), hint = page.locator('#burish');
+    await page.locator('#tanlash label', { hasText: 'Tezkor' }).tap();
+    await expect.poll(asked).toEqual(['landscape']);
+    await expect(hint).toBeHidden();
+    await page.locator('#menyu').getByRole('button', { name: 'Sozlama' }).tap();
+    await page.locator('#holat').selectOption('tik');
+    await expect.poll(asked).toEqual(['landscape', 'portrait']);
+    await page.evaluate(() => sessionStorage.setItem('rad', 'ha'));
+    await page.locator('#holat').selectOption('yon');
+    await page.locator('#sozlama .yopish').tap();
+    await expect(hint).toBeVisible();
+    await page.setViewportSize({ width: 839, height: 412 });
+    await expect(hint).toBeHidden();
+    expect(await page.locator('#menyu').evaluate((m) => m.scrollHeight - m.clientHeight)).toBeLessThanOrEqual(1);
+    await page.reload();
+    await page.waitForSelector('html[data-ready]');
+    expect(await page.locator('#holat').inputValue()).toBe('yon');
+    expect(problems).toEqual([]);
+  });
+
   test('tik ekran: taxta enini to\'ldiradi, kichik xarita almashtiradi, yonboshlatsa ikkala taxta chiqadi', async ({ page }) => {
     const problems = await open(page, '&webgl'), focus = () => page.evaluate(() => (window.mavj.scene.rig as unknown as { focus: string }).focus), mini = page.locator('#mini');
     // Menyu surilmasdan sig'adi
