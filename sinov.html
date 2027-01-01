@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2c170f" />
+    <meta name="description" content="Mavj: qurigan dengizga suv qaytaradigan dengiz jangi. Texnik sinov sahifasi." />
+    <link rel="icon" href="belgi.svg" type="image/svg+xml" />
+    <title>Mavj: texnik sinov</title>
+    <script type="module" src="/src/app/sinov.ts"></script>
+  </head>
+  <body>
+    <canvas id="sahna" tabindex="0" aria-label="Ikkita taxta: chapda mening dengizim, o'ngda Sarob dengizi. Strelkalar bilan nishon oling, Enter bilan oting."></canvas>
+
+    <header>
+      <h1>Mavj</h1>
+      <p id="xabar" role="status" aria-live="polite">Yuklanmoqda…</p>
+      <output id="olchov" aria-label="Tezlik"></output>
+    </header>
+
+    <footer>
+      <button type="button" id="otish" hidden>Otish</button>
+      <div class="tanlov" id="taxta" role="group" aria-label="Taxta" hidden>
+        <button type="button" data-side="mine">Mening dengizim</button>
+        <button type="button" data-side="foe" aria-pressed="true">Sarob dengizi</button>
+      </div>
+      <div class="tanlov" role="group" aria-label="Ko'rinish">
+        <button type="button" data-view="xarita">Xarita</button>
+        <button type="button" data-view="maket" aria-pressed="true">Maket</button>
+        <button type="button" data-view="kino">Kino</button>
+      </div>
+      <button type="button" id="ochish" aria-expanded="false" aria-controls="sozlama">Sozlama</button>
+    </footer>
+
+    <section id="sozlama" hidden aria-label="Sinov sozlamalari">
+      <label>Xarita <select id="xarita"></select></label>
+      <label>Sifat <select id="sifat"></select></label>
+      <label class="belgi"><input type="checkbox" id="hammasi" /> Raqib kemalarini ko'rsatish</label>
+      <label class="belgi"><input type="checkbox" id="film" checked /> Kema cho'kkanda Kino yoqilsin</label>
+      <div class="qator">
+        <button type="button" id="yangi">Yangi jang</button>
+        <button type="button" id="sinov">Tezlik sinovi</button>
+        <a id="tizim" href="?webgl">WebGL 2 da ochish</a>
+        <a href="./">O'yinga qaytish</a>
+      </div>
+    </section>
+
+    <dialog id="natija" aria-labelledby="natija-nomi">
+      <h2 id="natija-nomi">Tezlik sinovi natijasi</h2>
+      <pre id="natija-matni"></pre>
+      <form method="dialog" class="qator">
+        <button type="button" id="nusxa">Nusxa olish</button>
+        <button>Yopish</button>
+      </form>
+    </dialog>
+    <noscript>O'yin ishlashi uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</noscript>
+  </body>
+</html>

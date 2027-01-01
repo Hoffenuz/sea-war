@@ -1,0 +1,29 @@
+[Unit]
+Description=Mavj onlayn jang serveri
+After=network.target
+
+[Service]
+ExecStart=/opt/mavj/node/bin/node --max-old-space-size=96 /opt/mavj/mavj.mjs
+Environment=NODE_ENV=production PORT=8787 HOST=127.0.0.1
+DynamicUser=yes
+StateDirectory=mavj
+Restart=always
+RestartSec=2
+# Shu kompyuterdagi boshqa xizmatlarga xalaqit bermasin
+MemoryMax=200M
+CPUWeight=50
+LimitNOFILE=8192
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Faqat shu kompyuterdagi Caddy ulanadi, server o'zi tashqariga chiqmaydi
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

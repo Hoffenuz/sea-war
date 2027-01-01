@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Mavj: dengiz qaytadi",
+  "short_name": "Mavj",
+  "description": "Qurigan dengizga suv qaytaradigan 3D dengiz jangi.",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#2c170f",
+  "theme_color": "#2c170f",
+  "categories": ["games"],
+  "icons": [
+    { "src": "belgi.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "belgi-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "belgi-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "belgi-niqob-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

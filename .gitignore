@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.blend1
+__pycache__/
+dist-server/
+.wrangler/
+.env*
+.dev.vars
+*.log

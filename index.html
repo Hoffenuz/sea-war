@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2c170f" />
+    <meta name="description" content="Mavj: qurigan dengizga suv qaytaradigan 3D dengiz jangi." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Mavj" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="belgi-180.png" />
+    <link rel="icon" href="belgi.svg" type="image/svg+xml" />
+    <title>Mavj: dengiz qaytadi</title>
+    <script type="module" src="/src/app/main.ts"></script>
+  </head>
+  <body>
+    <canvas id="sahna" tabindex="0" aria-label="Ikkita taxta: chapda mening dengizim, o'ngda Sarob dengizi. Strelkalar bilan nishon oling, Enter bilan oting."></canvas>
+
+    <header>
+      <div class="flot" id="flot-men" role="img" hidden></div>
+      <div id="xabar-quti">
+        <strong id="navbat" hidden><span id="navbat-gap"></span><span id="vaqt"></span></strong>
+        <p id="xabar" role="status" aria-live="polite">Yuklanmoqda…</p>
+      </div>
+      <div class="flot" id="flot-raqib" role="img" hidden></div>
+      <button type="button" id="mini" aria-label="Taxtalarni almashtirish" hidden><canvas aria-hidden="true"></canvas><span></span></button>
+    </header>
+
+    <footer>
+      <button type="button" id="otish" hidden>Otish</button>
+      <div class="guruh" id="joylash" hidden>
+        <button type="button" id="aralash">Qayta joylash</button>
+        <button type="button" id="xavf" aria-pressed="false">Xavf xaritasi</button>
+        <button type="button" id="tayyor">Tayyor</button>
+      </div>
+      <div class="tanlov" id="korinish" role="group" aria-label="Ko'rinish" hidden>
+        <button type="button" data-view="xarita">Xarita</button>
+        <button type="button" data-view="maket" aria-pressed="true">Maket</button>
+      </div>
+      <button type="button" id="yakun" hidden>Natija</button>
+      <button type="button" id="ochish" aria-expanded="false" aria-controls="sozlama">Sozlama</button>
+    </footer>
+
+    <p id="aloqa" role="status" hidden></p>
+
+    <section id="sozlama" hidden aria-label="Sozlamalar">
+      <label>Sifat <select id="sifat"></select></label>
+      <label class="belgi"><input type="checkbox" id="film" checked /> Kema cho'kkanda Kino yoqilsin</label>
+      <output id="olchov" aria-label="Tezlik"></output>
+      <p id="ekran-izoh" hidden>To'liq ekran uchun brauzer menyusida (iPhone'da «Ulashish») «Bosh ekranga qo'shish»ni tanlang va o'yinni o'sha belgidan oching.</p>
+      <div class="qator">
+        <button type="button" id="ekran" aria-pressed="false" hidden>To'liq ekran</button>
+        <button type="button" id="menyuga">Bosh menyu</button>
+        <a href="sinov.html">Tezlik sinovi</a>
+        <a href="litsenziyalar.txt">Litsenziyalar</a>
+      </div>
+    </section>
+
+    <main id="menyu" hidden aria-labelledby="menyu-nomi">
+      <h1 id="menyu-nomi">Mavj</h1>
+      <p>Dengizni Sarob o'g'irlagan. Kemalarini toping: har o'q suvni qaytaradi.</p>
+      <form id="tanlash">
+        <fieldset>
+          <legend>Kim bilan</legend>
+          <label><input type="radio" name="kim" value="bot" checked /> <span><b>Bot</b> mashq</span></label>
+          <label><input type="radio" name="kim" value="dost" /> <span><b>Do'st</b> havola orqali</span></label>
+          <label><input type="radio" name="kim" value="tasodif" /> <span><b>Onlayn</b> tasodifiy raqib</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Jang</legend>
+          <label><input type="radio" name="rejim" value="mavj" checked /> <span><b>Mavj</b> 10×10, 10 kema</span></label>
+          <label><input type="radio" name="rejim" value="tezkor" /> <span><b>Tezkor</b> 8×8, 6 kema</span></label>
+        </fieldset>
+        <fieldset id="raqib-quti">
+          <legend>Raqib</legend>
+          <label><input type="radio" name="raqib" value="matros" checked /> <span><b>Matros</b> yengil</span></label>
+          <label><input type="radio" name="raqib" value="shturman" /> <span><b>Shturman</b> o'rtacha</span></label>
+          <label><input type="radio" name="raqib" value="kapitan" /> <span><b>Kapitan</b> qiyin</span></label>
+        </fieldset>
+        <label id="ism-quti" hidden>Ismingiz <input id="ism" name="ism" maxlength="16" autocomplete="nickname" placeholder="Mehmon" /></label>
+        <label class="xarita">Xarita <select id="xarita" name="xarita"></select></label>
+        <button id="oynash">Kemalarni joylash</button>
+      </form>
+      <details>
+        <summary>Qanday o'ynaladi?</summary>
+        <ol>
+          <li>O'ng taxtadagi katakka oting. Kemaga tegsa, yana otasiz: bir navbatda ko'pi bilan 3 o'q.</li>
+          <li>Bo'sh joyga tushsa, buy qoladi. Undagi raqam yonidagi kataklarda nechta yashirin kema bo'lagi borligini aytadi.</li>
+          <li>Raqam 0 bo'lsa, suv atrofga yoyiladi. <b>Suv pastga oqadi, yuqoriga chiqmaydi:</b> buy o'zidan balanddagi kemani sanamaydi.</li>
+          <li>Kemalar bir-biriga tegmaydi, har biri bir xil chuqurlikda turadi.</li>
+          <li>Raqibning hamma kemasini birinchi bo'lib topgan yutadi.</li>
+        </ol>
+      </details>
+      <section id="lobbi" aria-live="polite" hidden>
+        <h2 id="lobbi-nomi"></h2>
+        <p id="lobbi-gap"></p>
+        <div id="havola-quti">
+          <input id="havola" readonly aria-label="Jang havolasi" />
+          <div class="qator">
+            <button type="button" id="ulashish">Ulashish</button>
+            <button type="button" id="nusxa">Nusxa olish</button>
+          </div>
+        </div>
+        <div class="qator">
+          <button type="button" id="qoshilish">Qo'shilish</button>
+          <button type="button" id="botga">Bot bilan o'ynash</button>
+          <button type="button" id="lobbi-ortga">Bekor qilish</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="natija" aria-labelledby="natija-nomi">
+      <h2 id="natija-nomi"></h2>
+      <p id="natija-gap"></p>
+      <dl id="natija-son"></dl>
+      <p id="natija-raqib" role="status" hidden></p>
+      <form method="dialog" class="qator">
+        <button type="button" id="yana">Yana o'ynash</button>
+        <button type="button" id="natija-menyu">Bosh menyu</button>
+        <button>Taxtani ko'rish</button>
+      </form>
+    </dialog>
+    <dialog id="chiqish" aria-labelledby="chiqish-nomi">
+      <h2 id="chiqish-nomi">Jang tugamagan</h2>
+      <p id="chiqish-gap"></p>
+      <form method="dialog" class="qator">
+        <button>Davom etish</button>
+        <button type="button" id="chiqish-ha">Jangdan chiqish</button>
+      </form>
+    </dialog>
+    <noscript>O'yin ishlashi uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</noscript>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+
+# Mavj o'yini: onlayn jang serveri (o'yin sahifasidagi Cloudflare funksiyasi shu yerga ulanadi)
+mavj.SERVER-DOMENI {
+    handle /jang {
+        reverse_proxy 127.0.0.1:8787
+    }
+    handle /holat {
+        reverse_proxy 127.0.0.1:8787
+    }
+    handle {
+        respond 404
+    }
+}
