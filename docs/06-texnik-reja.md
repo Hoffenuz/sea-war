@@ -119,7 +119,7 @@ O'lchangan: o'rtacha xabar 68 bayt, 8×8 jang boshidan oxirigacha ikkala o'yinch
 - **Holati:** `npm run serverga` oxirida chiqadi yoki serverda `curl 127.0.0.1:8787/holat` (ulanganlar, janglar, xotira). Jurnal: `ssh vps2 journalctl -u mavj`.
 - **Server manzili** ochiq repozitoriyda yozilmaydi: u Cloudflare'dagi `SERVER` sirida, SSH nomi `vps2` esa shu kompyuterdagi `~/.ssh/config` da.
 - **Serverda nima qo'shildi:** `/opt/mavj` (o'z Node'i bilan), [mavj.service](../server/mavj.service) va Caddyfile oxiridagi [bitta blok](../server/Caddyfile.qism); eskisining nusxasi `Caddyfile.mavjdan-oldin`. Boshqa xizmatlarga tegilmagan.
-- **Chegaralar:** xizmatga 200 MB xotira, jami 1500 ulanish, bir manzildan 60 ta ulanish va 20 ta kutayotgan xona, sekundiga 6 xabar, xabar 2 KB gacha.
+- **Chegaralar:** xizmatga 200 MB xotira, jami 1500 ulanish, bir manzildan (IPv6 da bitta /64 tarmoqdan) 60 ta ulanish, 20 ta kutayotgan va jami 80 ta xona, sekundiga 6 xabar, xabar 2 KB gacha.
 - **Sir:** server faqat sayt funksiyasidan kelgan ulanishni qabul qiladi. Ikkalasida bir xil `KALIT` turadi: Cloudflare'da sir sifatida, serverda `/etc/mavj.env` da. O'yinchi manziliga ham faqat shu sir bilan ishoniladi.
 - **Yuk sinovi:** `PER_IP=500 npm run server`, boshqa oynada `node tools/yuk/yuk.mjs` ([fayl](../tools/yuk/yuk.mjs)).
 
@@ -132,13 +132,13 @@ Kampaniya natijasi va tugallanmagan jang brauzerda (`localStorage`), versiya raq
 
 ## Byudjet
 
-| Nima | Chegara | Hozir (1-bosqich, o'lchangan) |
+| Nima | Chegara | Hozir (4-bosqich, o'lchangan) |
 |---|---|---|
-| JavaScript, siqilgan | 450 KB | Three.js va o'z kodimiz birga 290 KB. React 69 KB qo'shadi, demak yana 90 KB joy bor. Onlayn uchun kutubxona kerak emas |
-| Birinchi janggacha yuklash | 3 MB | 0,4 MB: kod, shrift, konsept modellar. Tovush va yakuniy modellar qo'shiladi |
-| Hammasi | 8 MB | hali yo'q: 25 jang, barcha modellar va musiqa bilan hisoblanadi |
-| Uchburchak | 180 000 | 162 ming: 20 kema, 50 buy, uchayotgan o'q, soya bilan birga |
-| Chizish buyrug'i | 120 | 34, soya bilan birga |
+| JavaScript, siqilgan | 450 KB | Three.js va o'z kodimiz birga 301 KB. React 69 KB qo'shadi, demak yana 80 KB joy bor. Onlayn uchun kutubxona kerak emas |
+| Birinchi janggacha yuklash | 3 MB | 0,9 MB: kod, shrift, modellar. Tovushlar kodda yasaladi, fayli yo'q |
+| Hammasi | 8 MB | hali yo'q: 25 jang, qolgan modellar bilan hisoblanadi |
+| Uchburchak | 180 000 | 177 ming: 20 kema, 50 buy, soya bilan birga, yuqori sifat. Jang boshida 99 ming |
+| Chizish buyrug'i | 120 | 39, soya bilan birga |
 | Kadr tezligi | kompyuterda 60, arzon telefonda 40 FPS | kompyuterda 180 (monitor chegarasi), telefonda hali o'lchanmagan |
 
 50 buy tasodifiy son emas: eng kuchsiz bot bilan ham janglarning 95% ida ikkala taxtada jami 51 tadan ko'p buy to'planmaydi.
@@ -152,7 +152,7 @@ Kampaniya natijasi va tugallanmagan jang brauzerda (`localStorage`), versiya raq
 | Sir saqlash | Faqat yashirin narsasi farq qiladigan ikki holat raqibga bir xil ko'rinadi; onlayn xabarlarda yashirin kema uchramaydi |
 | Onlayn (`npm test`, `npm run test:sahna`) | 60 ta jangda brauzer hisobi har o'qdan keyin server bilan bir xil. Ikki brauzer: havola, tasodifiy raqib, sahifani yangilash, aloqa uzilishi, chiqib ketish, qayta o'ynash |
 | Sozlama | `measure.mjs tekshir` har o'zgarishda yuradi |
-| Brauzer (Playwright, `npm run test:sahna`) | Hozir: bosilgan katakka o'q tegadi, klaviatura, kamera, telefon, Kino'ni o'tkazish, xarita va sifatni almashtirish, «kam harakat», WebGPU va WebGL 2 da xatosiz. Joylashtirishdan natijagacha to'liq jang, jang o'rtasida chiqib ketish. Telefonda: to'liq ekran, taxta eni, kichik xarita, yonboshlatish |
+| Brauzer (Playwright, `npm run test:sahna`) | Hozir: bosilgan katakka o'q tegadi, klaviatura, kamera, telefon, Kino'ni o'tkazish, xarita va sifatni almashtirish, «kam harakat», WebGPU va WebGL 2 da xatosiz. Sozlama va yo'riqnoma oynalari, ovoz chiqishi va balandligi saqlanishi. Joylashtirishdan natijagacha to'liq jang, jang o'rtasida chiqib ketish. Telefonda: to'liq ekran, taxta eni, kichik xarita, yonboshlatish |
 | Rasm solishtirish | Uch ko'rinish namunadan farq qilmaydi (bir xil muhitda, WebGL 2 da) |
 
 ## Saytga chiqarish
@@ -171,18 +171,18 @@ O'yin Cloudflare Pages'da turadi: loyiha `mavj-dengiz`, manzil https://game.izla
 config/          sozlamalar.json                    ← bor
 docs/            hujjatlar                          ← bor
 tools/balans/    balans o'lchovi                    ← bor
-blender/         modellar manbasi                   ← hozircha konsept sahna
+blender/         modellar manbasi                   ← bor: modellar/ (o'yin), konsept/ (kadrlar)
 src/core/        qoidalar                           ← bor
 src/bots/        botlar                             ← bor
 src/scene/       3D sahna, kamera, animatsiya       ← bor
-src/ui/          ekranlar va tugmalar               ← boshqaruv, joylashtirish
+src/ui/          ekranlar va tugmalar               ← bor
 src/app/         sahifani yig'ish, tezlik sinovi    ← o'yin va sinov sahifasi
 src/story/       dialoglar, uch tildagi matnlar
-src/audio/       ovoz
+src/audio/       ovoz                               ← bor
 src/online/      server bilan aloqa                 ← bor
 server/          onlayn server                      ← bor
 functions/       saytdan serverga yo'l              ← bor
-public/assets/   tayyor modellar va tovushlar       ← konsept modellar
+public/assets/   tayyor modellar va tovushlar       ← modellar; tovush kodda
 tests/           testlar                            ← bor
 ```
 

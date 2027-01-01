@@ -4,7 +4,7 @@ import { type Browser, type Page, devices, expect, test } from '@playwright/test
 type Game = { turn: number; winner: number | null; map: { size: number; level: Int8Array }; board(p: number): { shipAt: Int8Array; water: Uint8Array; buoy: Uint8Array; hit: Uint8Array; left: number; isClosed(c: number): boolean } };
 interface Player { page: Page; problems: string[] }
 
-/** Har o'yinchi alohida brauzer xotirasida; sahna 8 marta tez yuradi */
+/** Har o'yinchi alohida brauzer xotirasida; sahna 8 marta tez yuradi, lekin bir marta chiziladi: aks holda videokarta uchinchi sahifaga yetmaydi */
 async function player(browser: Browser, url = '/?tekshiruv&webgl', options = {}): Promise<Player> {
   const context = await browser.newContext({ viewport: { width: 1000, height: 640 }, reducedMotion: 'reduce', ...options }), page = await context.newPage(), problems: string[] = [];
   page.on('pageerror', (e) => problems.push(e.message));
@@ -15,7 +15,7 @@ async function player(browser: Browser, url = '/?tekshiruv&webgl', options = {})
 }
 const ready = async (page: Page) => {
   await page.waitForSelector('html[data-ready]', { timeout: 40_000 });
-  await page.evaluate(() => { const s = window.mavj.scene, tick = s.tick.bind(s); s.tick = (dt) => { for (let i = 0; i < 8; i++) tick(dt); }; });
+  await page.evaluate(() => { const s = window.mavj.scene, tick = s.tick.bind(s), r = s.renderer, draw = r.render; s.tick = (dt) => { r.render = () => {}; for (let i = 0; i < 7; i++) tick(dt); r.render = draw; tick(dt); }; });
 };
 const phase = (page: Page, name: string) => page.waitForFunction((n) => window.mavj.phase() === n, name, { timeout: 20_000 });
 const choose = async (page: Page, kim: string, ism: string, rejim = 'Tezkor') => {

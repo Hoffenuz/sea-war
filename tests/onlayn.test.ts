@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import config from '../config/sozlamalar.json' with { type: 'json' };
+import { network } from '../server/manzil.ts';
 import { Hall, MAPS, type Saved } from '../server/zal.ts';
 import { mapByName, randomFleet } from '../src/core/map.ts';
 import type { Match } from '../src/core/match.ts';
@@ -191,7 +192,8 @@ it("tarmoqdan kelgan buzuq xabar o'tmaydi, ism tozalanadi", () => {
 });
 
 it("bir manzildan ochilgan bo'sh xonalar cheklangan, egasi ketgani o'rnini beradi", () => {
-  const got: ToClient[] = [], hall = new Hall((_, m) => { got.push(m); }), ids: string[] = [];
+  const got: ToClient[] = [], hall = new Hall((_, m) => { got.push(m); }, () => clock), ids: string[] = [];
+  let clock = 1e12;
   const host = (ip: string) => { const id = hall.admit(null, 'A', ip); got.length = 0; hall.handle(id, { t: 'yarat', rejim: 'mavj', xarita: 'borsakelmas' as never }); return id; };
   for (let k = 0; k < 20; k++) ids.push(host('1.1.1.1'));
   host('1.1.1.1');
@@ -200,7 +202,15 @@ it("bir manzildan ochilgan bo'sh xonalar cheklangan, egasi ketgani o'rnini berad
   expect(got.at(-1)).toMatchObject({ t: 'xona' });
   hall.drop(ids[3]);
   host('1.1.1.1');
+  expect(got.at(-1)).toEqual({ t: 'xato', sabab: 'toldi' }); // egasi hozirgina chiqqan, qaytishi mumkin
+  clock += 6 * 60_000;
+  host('1.1.1.1');
   expect(got.at(-1)).toMatchObject({ t: 'xona' });
   expect(hall.counts.xona).toBe(21);
   expect(JSON.stringify(hall.save())).not.toContain('1.1.1.1');
+});
+
+it("manzil: IPv6 dan faqat uyga berilgan qismi olinadi", () => {
+  expect(['::ffff:1.2.3.4', '1.2.3.4', '2a02:1:2:3:4:5:6:7', '2A02:1:2:3::9', '2a02:0001:2::1', '::1', 'x', ''].map(network))
+    .toEqual(['1.2.3.4', '1.2.3.4', '2a02:1:2:3::/64', '2a02:1:2:3::/64', '2a02:1:2:0::/64', '0:0:0:0::/64', 'nomalum', 'nomalum']);
 });

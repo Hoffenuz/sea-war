@@ -10,4 +10,4 @@ O'yin bilan birga tarqatiladigan begona ishlar. Yangi shrift, tovush yoki kutubx
 
 To'liq matnlar [public/litsenziyalar.txt](../public/litsenziyalar.txt) faylida, u o'yin bilan birga yig'iladi.
 
-**O'zimizniki:** hamma 3D model ([blender/konsept](../blender/konsept)), hamma tekstura (sahifa ochilganda kodda chiziladi, [textures.ts](../src/scene/textures.ts)), belgi va matnlar.
+**O'zimizniki:** hamma 3D model ([blender/modellar](../blender/modellar)), hamma tekstura (sahifa ochilganda kodda chiziladi, [textures.ts](../src/scene/textures.ts)), hamma tovush va musiqa (ular ham kodda yasaladi, [asbob.ts](../src/audio/asbob.ts)), belgi va matnlar.

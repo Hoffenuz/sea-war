@@ -1,41 +1,74 @@
 // Taxta ustidagi narsalar: kemalar, buylar, tegish belgilari, qoyalar va uchqunlar.
 import {
-  DynamicDrawUsage, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, PlaneGeometry,
+  DynamicDrawUsage, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, PlaneGeometry,
   type Texture,
 } from 'three/webgpu';
-import { attribute, cameraWorldMatrix, float, fwidth, length, max, mix, positionGeometry, smoothstep, step, texture, uv, varying, vec3, vec4 } from 'three/tsl';
+import { attribute, cameraWorldMatrix, float, fwidth, length, max, mix, positionGeometry, smoothstep, step, texture, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import config from '../../config/sozlamalar.json' with { type: 'json' };
 import type { Board } from '../core/board.ts';
-import type { SeaMap } from '../core/map.ts';
+import { type SeaMap, mapByName } from '../core/map.ts';
 import { createRandom } from '../core/rng.ts';
-import { fall, glyphUv, ink, kino, paper, relief, time, waveAt } from './shared.ts';
+import { fall, finish, glyphUv, ink, kino, lin, paper, relief, time, waveAt } from './shared.ts';
 import { SEA, SIDES, type Side, cellX, cellZ, groundY, lerp, levelOf, smooth } from './layout.ts';
 import { Crowd, type ModelName, type Models, modelMaterial, paint } from './models.ts';
-import { CROSS, ROCK_SIGN } from './textures.ts';
+import { CROSS, ROCK_SIGN, nameTexture } from './textures.ts';
 
 const SHIPS: readonly ModelName[] = ['kema_kater', 'kema_korvet', 'kema_kreyser', 'kema_flagman'];
 const PER_SIDE = [4, 3, 2, 1]; // eng katta flotda har uzunlikdan nechta
 const SINK_SEC = 1.1;
 const rise = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; // bir oz oshib, joyiga qaytadi
 
-interface ShipPiece { side: Side; crowd: Crowd; slot: number; x: number; z: number; ground: number; yaw: number; phase: number; sunk: number; shown: number; visible: boolean; held: boolean; bad: boolean }
+interface ShipPiece { side: Side; crowd: Crowd; slot: number; x: number; z: number; ground: number; yaw: number; phase: number; sunk: number; shown: number; visible: boolean; held: boolean; bad: boolean; length: number; name: number }
+
+/** Bortdagi nom: o'rni (x, y, z), bortning burilishi va qiyaligi, harflar balandligi. Blender'dagi `hull` shaklidan hisoblangan */
+const PLATES = [[-0.02, 0.105, 0.232, 0, 0.2, 0.066], [0.33, 0.136, 0.25, 0.17, 0.142, 0.085], [0.5, 0.153, 0.277, 0.128, 0.13, 0.095], [0.72, 0.182, 0.306, 0.123, 0.11, 0.13]] as const;
+const SONAR = new Matrix4().makeTranslation(-0.33, 0.575, 0), turned = new Matrix4(), spot = new Matrix4();
+const NAMES = [1, 2, 3, 4].map((n) => config.ships[String(n) as '1'].names), NAME_COUNT = NAMES.flat().length;
+
+/** Kema nomlari: hamma kemaning ikki bortidagi yozuv bitta chaqiruvda */
+class NamePlates extends Crowd {
+  private readonly local = PLATES.map(([x, y, z, turn, lean, size]) => [1, -1].map((s) => new Matrix4().makeTranslation(x, y, s * z)
+    .multiply(turned.makeRotationY(s > 0 ? turn : Math.PI - turn)).multiply(spot.makeRotationX(lean)).multiply(spot.makeScale(size * 8, size, 1))));
+
+  constructor() {
+    const text = nameTexture(NAMES.flat()), material = new MeshStandardNodeMaterial({ transparent: true, depthWrite: false, metalness: 0, roughness: 0.6 }), state = varying(attribute('state', 'vec2')), at = uv();
+    const mark = texture(text, vec2(at.x, state.x.add(at.y.oneMinus()).div(NAME_COUNT))).r;
+    material.colorNode = vec4(mix(lin('#1d2b3f'), lin('#fbf3df'), step(NAMES[0].length - 0.5, state.x)), 1); // sariq katerda yozuv to'q
+    material.opacityNode = mark.mul(state.y).mul(paper.oneMinus());
+    material.outputNode = finish(ink('#fbf6ea'));
+    super(new PlaneGeometry(1, 1), material, PER_SIDE.reduce((a, b) => a + b) * 4);
+    this.mesh.castShadow = false;
+    this.mesh.renderOrder = 1;
+  }
+
+  place(i: number, length: number, ship: Matrix4, name: number, alpha: number): void {
+    this.local[length - 1].forEach((m, k) => { this.set(i * 2 + k, turned.multiplyMatrices(ship, m)); this.look(i * 2 + k, name, alpha); });
+  }
+  remove(i: number): void { this.hide(i * 2); this.hide(i * 2 + 1); }
+}
 
 /** Ikkala flot. O'z kemalarim suzadi, raqibniki cho'kkanda (yoki «hammasini ko'rsat» yoqilganda) chiqadi */
 export class Fleets {
   readonly group = new Group();
+  readonly names = new NamePlates();
   private readonly crowds: Crowd[];
+  private readonly sonar: Crowd;
   private pieces: ShipPiece[] = [];
   private reveal = false;
   private map!: SeaMap;
 
   constructor(models: Models, material: ReturnType<typeof modelMaterial>) {
     this.crowds = SHIPS.map((name, i) => new Crowd(models[name], material, PER_SIDE[i] * 2));
-    for (const c of this.crowds) this.group.add(c.mesh);
+    this.sonar = new Crowd(models.korvet_sonar_burish, material, PER_SIDE[1] * 2);
+    for (const c of [...this.crowds, this.sonar]) this.group.add(c.mesh);
   }
 
   set(map: SeaMap, boards: Record<Side, Board>): void {
     this.pieces = [];
     this.map = map;
     for (const [k, crowd] of this.crowds.entries()) for (let i = 0; i < PER_SIDE[k] * 2; i++) crowd.hide(i);
+    for (let i = 0; i < PER_SIDE[1] * 2; i++) this.sonar.hide(i);
+    for (let i = 0; i < PER_SIDE.reduce((a, b) => a + b) * 2; i++) this.names.remove(i);
     this.grow(boards);
   }
 
@@ -46,8 +79,9 @@ export class Fleets {
       const own = this.pieces.filter((p) => p.side === side), used = this.crowds.map((crowd) => own.filter((p) => p.crowd === crowd).length);
       for (const { place, sunk } of boards[side].ships.slice(own.length)) {
         const a = place.cells[0], b = place.cells[place.length - 1], k = place.length - 1;
+        const same = used[k]++, before = NAMES.slice(0, k).reduce((n, list) => n + list.length, 0);
         this.pieces.push({
-          side, crowd: this.crowds[k], slot: (side === 'mine' ? 0 : PER_SIDE[k]) + used[k]++, ground: groundY(map, a),
+          side, crowd: this.crowds[k], slot: (side === 'mine' ? 0 : PER_SIDE[k]) + same, length: k + 1, name: before + (same % NAMES[k].length), ground: groundY(map, a),
           x: (cellX(map, side, a) + cellX(map, side, b)) / 2, z: (cellZ(map, a) + cellZ(map, b)) / 2,
           yaw: place.step > 1 ? -Math.PI / 2 : 0, phase: a * 1.7, sunk: sunk ? 1 : 0, shown: side === 'mine' || sunk ? 1 : 0, visible: side === 'mine' || sunk, held: false, bad: false,
         });
@@ -76,21 +110,27 @@ export class Fleets {
   /** Qaytadi: hajmi o'zgarayotgan kema bormi (soya yangilanishi kerak) */
   tick(dt: number): boolean {
     let moving = false;
-    for (const p of this.pieces) {
+    for (const [i, p] of this.pieces.entries()) {
       if (p.sunk > 0 && p.sunk < 1) { p.sunk = Math.min(1, p.sunk + dt / SINK_SEC); moving = true; }
       const target = p.visible ? 1 : 0;
       if (p.shown !== target) { p.shown = target ? Math.min(1, p.shown + dt / 0.6) : 0; moving = true; }
-      if (!p.shown) { p.crowd.hide(p.slot); continue; }
+      if (!p.shown) { p.crowd.hide(p.slot); this.names.remove(i); if (p.length === 2) this.sonar.hide(p.slot); continue; }
       const k = smooth(p.sunk), wreck = p.ground + (p.side === 'foe' ? -0.02 : 0.12), y0 = p.side === 'foe' ? p.ground + 0.14 : SEA + waveAt(p.x, p.z);
       const float = 1 - k, y = lerp(y0, wreck, k) - (p.side === 'foe' ? (1 - rise(p.shown)) * 0.9 : 0);
       const sway = p.side === 'mine' ? float : 0, a = time.value * 1.1 + p.phase;
-      p.crowd.put(p.slot, p.x, y + (p.held ? 0.3 : 0.02), p.z, p.yaw, p.held ? 1.04 : 0.97, (Math.sin(a) * 0.035 * sway + k * 0.26) * relief.value, (Math.cos(a * 0.8) * 0.014 * sway + k * 0.05) * relief.value);
-      p.crowd.look(p.slot, p.bad || (p.side === 'foe' && p.sunk) ? 1 : k, p.side === 'foe' && !p.sunk ? 0.5 : 0);
+      const ship = p.crowd.put(p.slot, p.x, y + (p.held ? 0.3 : 0.02), p.z, p.yaw, p.held ? 1.04 : 0.97, (Math.sin(a) * 0.035 * sway + k * 0.26) * relief.value, (Math.cos(a * 0.8) * 0.014 * sway + k * 0.05) * relief.value);
+      const rust = p.bad || (p.side === 'foe' && p.sunk) ? 1 : k, sand = p.side === 'foe' && !p.sunk ? 0.5 : 0;
+      p.crowd.look(p.slot, rust, sand);
+      this.names.place(i, p.length, ship, p.name, 0.95 - rust * 0.45);
+      if (p.length !== 2) continue;
+      // Cho'kkan korvetning sonari to'xtaydi
+      this.sonar.set(p.slot, turned.multiplyMatrices(ship, SONAR).multiply(spot.makeRotationY(p.sunk ? p.phase : time.value * 1.3 + p.phase)));
+      this.sonar.look(p.slot, rust, sand);
     }
     return moving;
   }
 
-  dispose(): void { for (const c of this.crowds) c.dispose(); }
+  dispose(): void { for (const c of [...this.crowds, this.sonar, this.names]) c.dispose(); }
 }
 
 interface Mark { side: Side; cell: number; kind: 'buoy' | 'hit'; n: number; age: number; pulse: number }
@@ -250,8 +290,17 @@ export class Scenery {
       for (const i of rocks) stones.put(n++, cellX(map, side, i), levelOf(map, i) * 0.42, cellZ(map, i), random() * 6.28, 0.95 + random() * 0.25);
       if (tower !== undefined) lights.put(k, cellX(map, side, tower) + 0.5, groundY(map, tower) + 0.12, cellZ(map, tower) + 0.5);
     }
+    // Qoya yonida: nam xaritalarda qamish, qolganida saksovul
+    const wet = map === mapByName('delta') || map === mapByName('qamishzor'), plants = new Crowd(wet ? models.manzara_qamish : models.manzara_saksovul, material, Math.max(1, rocks.length * 2));
+    let g = 0;
+    for (const side of SIDES) for (const i of rocks) {
+      if (!wet && g % 3 === 1 && plain.length > 2) { g++; continue; }
+      const a = random() * 6.28;
+      plants.put(g++, cellX(map, side, i) + Math.cos(a) * 0.27, groundY(map, i) + 0.02, cellZ(map, i) + Math.sin(a) * 0.27, a, wet ? 0.95 : 1.15);
+    }
     this.signs.count = s;
-    this.crowds.push(stones, lights);
+    this.crowds.push(stones, lights, plants);
+    if (rocks.length) this.group.add(plants.mesh);
     if (rocks.length) this.group.add(stones.mesh);
     if (tower !== undefined) this.group.add(lights.mesh);
   }

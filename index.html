@@ -40,23 +40,53 @@
         <button type="button" data-view="maket" aria-pressed="true">Maket</button>
       </div>
       <button type="button" id="yakun" hidden>Natija</button>
-      <button type="button" id="ochish" aria-expanded="false" aria-controls="sozlama">Sozlama</button>
+      <button type="button" id="ochish" data-ochadi="sozlama">Sozlama</button>
     </footer>
 
     <p id="aloqa" role="status" hidden></p>
 
-    <section id="sozlama" hidden aria-label="Sozlamalar">
-      <label>Sifat <select id="sifat"></select></label>
+    <dialog id="sozlama" aria-labelledby="sozlama-nomi">
+      <form method="dialog" class="bosh"><h2 id="sozlama-nomi">Sozlama</h2><button class="yopish" aria-label="Yopish">✕</button></form>
+      <label>Tovush <input type="range" id="tovush" min="0" max="100" step="5" /><output></output></label>
+      <label>Musiqa <input type="range" id="musiqa" min="0" max="100" step="5" /><output></output></label>
+      <label class="keng">Sifat <select id="sifat"></select></label>
       <label class="belgi"><input type="checkbox" id="film" checked /> Kema cho'kkanda Kino yoqilsin</label>
-      <output id="olchov" aria-label="Tezlik"></output>
       <p id="ekran-izoh" hidden>To'liq ekran uchun brauzer menyusida (iPhone'da «Ulashish») «Bosh ekranga qo'shish»ni tanlang va o'yinni o'sha belgidan oching.</p>
-      <div class="qator">
+      <div class="qator teng">
         <button type="button" id="ekran" aria-pressed="false" hidden>To'liq ekran</button>
+        <button type="button" data-ochadi="yordam">Qanday o'ynaladi?</button>
         <button type="button" id="menyuga">Bosh menyu</button>
-        <a href="sinov.html">Tezlik sinovi</a>
-        <a href="litsenziyalar.txt">Litsenziyalar</a>
       </div>
-    </section>
+      <div class="izoh">
+        <output id="olchov" aria-label="Tezlik"></output>
+        <div class="qator"><a href="sinov.html">Tezlik sinovi</a> <a href="litsenziyalar.txt">Litsenziyalar</a></div>
+      </div>
+    </dialog>
+
+    <dialog id="yordam" aria-labelledby="yordam-nomi">
+      <form method="dialog" class="bosh"><h2 id="yordam-nomi">Qanday o'ynaladi?</h2><button class="yopish" aria-label="Yopish">✕</button></form>
+      <p>Raqibning hamma kemasini birinchi bo'lib topgan yutadi.</p>
+      <ol>
+        <li>
+          <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="0" y="0" width="24" height="24" fill="#cfa468" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="0" width="24" height="24" fill="#cfa468" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="0" width="24" height="24" fill="#cfa468" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="72" y="0" width="24" height="24" fill="#cfa468" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="96" y="0" width="24" height="24" fill="#cfa468" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="72" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="96" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="48" width="24" height="24" fill="#f0ddb0" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="48" width="24" height="24" fill="#f0ddb0" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="48" width="24" height="24" fill="#f0ddb0" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="72" y="48" width="24" height="24" fill="#f0ddb0" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="96" y="48" width="24" height="24" fill="#f0ddb0" stroke="#1d2b3f" stroke-opacity=".25"/><circle cx="36" cy="36" r="8" fill="#b52c1c"/><circle cx="60" cy="36" r="8" fill="#b52c1c"/><g fill="none" stroke="#1d2b3f" stroke-width="2"><circle cx="84" cy="36" r="8"/><path d="M84 23v8M84 41v8M71 36h8M89 36h8"/></g></svg>
+          <div><b>Oting</b><p>Sarob dengizidan katak tanlang. Kemaga tegsa, yana otasiz: bir navbatda ko'pi bilan 3 o'q.</p></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="0" y="0" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="0" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="0" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="72" y="0" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="96" y="0" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="24" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="72" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="96" y="24" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="48" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="48" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="48" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="72" y="48" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="96" y="48" width="24" height="24" fill="#dfc08a" stroke="#1d2b3f" stroke-opacity=".25"/><path d="M24 0h72v72H24z" fill="none" stroke="#b52c1c" stroke-width="2"/><rect x="75" y="3" width="18" height="42" rx="7" fill="#1d2b3f" fill-opacity=".18" stroke="#1d2b3f" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="60" cy="36" r="9" fill="#fbf3df" stroke="#1d2b3f" stroke-width="1.5"/><text x="60" y="41">2</text></svg>
+          <div><b>Buyni o'qing</b><p>Bo'sh joyga tushsa, buy qoladi. Raqami yonidagi 8 katakda nechta yashirin kema bo'lagi borligini aytadi.</p></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M0 72V26h40v16h40v16h40v14z" fill="#cfa468"/><path d="M0 26h40v16h40v16h40" fill="none" stroke="#1d2b3f" stroke-opacity=".5"/><path d="M40 32h44v16h36v10H80V42H40z" fill="#3f8fb5"/><path d="M7 14h28l-5 11H11z" fill="#1d2b3f" fill-opacity=".18" stroke="#1d2b3f" stroke-width="1.5" stroke-dasharray="4 3"/><g fill="none" stroke="#1d2b3f" stroke-width="2"><path d="M76 22h22v16M93 33l5 6 5-6"/></g><circle cx="60" cy="24" r="9" fill="#fbf3df" stroke="#1d2b3f" stroke-width="1.5"/><text x="60" y="29">0</text></svg>
+          <div><b>Suv pastga oqadi</b><p>Raqam 0 bo'lsa, suv atrofga yoyiladi, lekin yuqoriga chiqmaydi: buy o'zidan balanddagi kemani sanamaydi.</p></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 72" aria-hidden="true"><g transform="scale(.72)"><rect x="0" y="0" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="0" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="0" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="24" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="24" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="24" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="48" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="48" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="48" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="3" y="3" width="18" height="42" rx="7" fill="#1d2b3f"/><rect x="51" y="3" width="18" height="66" rx="7" fill="#1d2b3f"/><g transform="translate(94 0)"><rect x="0" y="0" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="0" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="0" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="24" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="24" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="24" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="0" y="48" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="24" y="48" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="48" y="48" width="24" height="24" fill="#7dbfcd" stroke="#1d2b3f" stroke-opacity=".25"/><rect x="3" y="3" width="18" height="42" rx="7" fill="#1d2b3f"/><rect x="27" y="3" width="18" height="66" rx="7" fill="#1d2b3f"/></g></g><g><path d="M19 60l5 6 9-11" fill="none" stroke="#1f6b4a" stroke-width="3"/><path d="M88 56l10 10M98 56l-10 10" fill="none" stroke="#b52c1c" stroke-width="3"/></g></svg>
+          <div><b>Kemalarni joylang</b><p>Kemalar orasida bo'sh katak qolsin. Har kema bir xil chuqurlikda turadi.</p></div>
+        </li>
+      </ol>
+      <p class="barmoq">Birinchi tegish nishon oladi, ikkinchisi otadi. Joylashda kemani suring, burish uchun ustiga bosing.</p>
+      <p class="sichqon">Klaviatura: strelkalar nishonni suradi, <kbd>Enter</kbd> otadi, <kbd>M</kbd> ko'rinishni almashtiradi, <kbd>R</kbd> kemani buradi.</p>
+    </dialog>
 
     <main id="menyu" hidden aria-labelledby="menyu-nomi">
       <h1 id="menyu-nomi">Mavj</h1>
@@ -83,16 +113,6 @@
         <label class="xarita">Xarita <select id="xarita" name="xarita"></select></label>
         <button id="oynash">Kemalarni joylash</button>
       </form>
-      <details>
-        <summary>Qanday o'ynaladi?</summary>
-        <ol>
-          <li>O'ng taxtadagi katakka oting. Kemaga tegsa, yana otasiz: bir navbatda ko'pi bilan 3 o'q.</li>
-          <li>Bo'sh joyga tushsa, buy qoladi. Undagi raqam yonidagi kataklarda nechta yashirin kema bo'lagi borligini aytadi.</li>
-          <li>Raqam 0 bo'lsa, suv atrofga yoyiladi. <b>Suv pastga oqadi, yuqoriga chiqmaydi:</b> buy o'zidan balanddagi kemani sanamaydi.</li>
-          <li>Kemalar bir-biriga tegmaydi, har biri bir xil chuqurlikda turadi.</li>
-          <li>Raqibning hamma kemasini birinchi bo'lib topgan yutadi.</li>
-        </ol>
-      </details>
       <section id="lobbi" aria-live="polite" hidden>
         <h2 id="lobbi-nomi"></h2>
         <p id="lobbi-gap"></p>
@@ -109,6 +129,10 @@
           <button type="button" id="lobbi-ortga">Bekor qilish</button>
         </div>
       </section>
+      <div class="qator teng" id="menyu-osti">
+        <button type="button" data-ochadi="yordam">Qanday o'ynaladi?</button>
+        <button type="button" data-ochadi="sozlama">Sozlama</button>
+      </div>
     </main>
 
     <dialog id="natija" aria-labelledby="natija-nomi">

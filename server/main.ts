@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { type WebSocket, WebSocketServer } from 'ws';
 import { PROTOCOL, type ToClient, readMessage } from '../src/online/xabar.ts';
+import { network } from './manzil.ts';
 import { Hall, MAPS, type Saved } from './zal.ts';
 
 const PORT = Number(process.env.PORT ?? 8787), HOST = process.env.HOST ?? '127.0.0.1', FILE = process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY, 'holat.json') : null;
@@ -35,16 +36,18 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDe
 const hash = (x: unknown) => createHash('sha256').update(String(x ?? '')).digest();
 const trusted = (h: NodeJS.Dict<string | string[]>) => KEY !== '' && timingSafeEqual(hash(h['x-mavj-kalit']), hash(KEY));
 /** x-mavj-ip ga faqat siri to'g'ri kelgan funksiyadan ishoniladi: uni istagan odam yozib yuborishi mumkin */
-const address = (h: NodeJS.Dict<string | string[]>, direct = '') => (trusted(h) ? String(h['x-mavj-ip'] ?? '') : direct).slice(0, 64);
+const address = (h: NodeJS.Dict<string | string[]>, direct = '') => network(trusted(h) ? String(h['x-mavj-ip'] ?? '') : direct);
 
-/** Bir manzildan yangi ulanishlar tezligi: uzib-ulab turish ham cheklanadi */
+/** Bir manzildan yangi ulanishlar tezligi: uzib-ulab turish ham cheklanadi. Rad etilgani hisobga yozilmaydi: umumiy manzil uzoq qulflanib qolmasin */
 const arrivals = new Map<string, { tokens: number; at: number }>();
 const tooFast = (ip: string): boolean => {
   const now = Date.now(), a = arrivals.get(ip) ?? { tokens: PER_IP * 2, at: now };
-  a.tokens = Math.min(PER_IP * 2, a.tokens + ((now - a.at) / 1000) * 2) - 1;
+  a.tokens = Math.min(PER_IP * 2, a.tokens + ((now - a.at) / 1000) * 2);
   a.at = now;
   arrivals.set(ip, a);
-  return a.tokens < 0;
+  if (a.tokens < 1) return true;
+  a.tokens--;
+  return false;
 };
 setInterval(() => { const old = Date.now() - 5 * 60_000; for (const [ip, a] of arrivals) if (a.at < old) arrivals.delete(ip); }, 60_000);
 const local = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/.test(origin);

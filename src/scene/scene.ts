@@ -64,7 +64,7 @@ export class BattleScene {
   private shadowAge = 0;
 
   static async create(renderer: WebGPURenderer, quality: Quality): Promise<BattleScene> {
-    const [models] = await Promise.all([loadModels('assets/konsept.glb'), document.fonts.load('700 64px "PT Serif"', 'A0')]);
+    const [models] = await Promise.all([loadModels('assets/modellar.glb'), document.fonts.load('700 64px "PT Serif"', 'A0')]);
     return new BattleScene(renderer, models, quality);
   }
 
@@ -75,6 +75,7 @@ export class BattleScene {
     this.glyphs = glyphTexture();
     this.room = new Room(models, this.glyphs, Math.min(screen.width, screen.height) < 700 ? 64 : 100);
     this.fleets = new Fleets(models, this.material);
+    this.scene.add(this.fleets.names.mesh);
     this.marks = new Marks(models, this.material, this.glyphs);
     this.sparks = new Sparks(this.material);
     this.target = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), this.targetMaterial());

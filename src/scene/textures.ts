@@ -95,6 +95,17 @@ export function glyphTexture(size = 128): DataTexture {
   return toTexture(el);
 }
 
+/** Kema nomlari, har qatorda bittadan: bortga yopishtiriladi */
+export function nameTexture(names: readonly string[], row = 64): DataTexture {
+  const [el, g] = canvas(row * 8, row * names.length);
+  g.font = FONT.replace('{}', String(row * 0.62));
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.letterSpacing = `${row * 0.06}px`;
+  names.forEach((name, i) => g.fillText(name.toUpperCase(), row * 4, row * (i + 0.54), row * 7.8));
+  return toTexture(el);
+}
+
 export const SHEET = { width: 32, depth: 16.5 };
 
 /** Stoldagi eski xarita: ramka, kenglik chiziqlari, kompas va sarlavhalar. Faqat siyoh miqdori saqlanadi */

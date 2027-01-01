@@ -16,15 +16,17 @@ export class Placing {
   private readonly map: SeaMap;
   private readonly random: Random;
   private readonly say: (text: string) => void;
+  private readonly sound: (name: 'lift' | 'drop' | 'wrong') => void;
   private danger = false;
   /** Qo'lga olingan kema: `grip` — uning qaysi bo'lagidan ushlangani */
   private hand: { index: number; grip: number; vertical: boolean; cells: number[]; moved: boolean } | null = null;
 
-  constructor(scene: BattleScene, map: SeaMap, lengths: readonly number[], random: Random, say: (text: string) => void, fleet?: Placement[]) {
+  constructor(scene: BattleScene, map: SeaMap, lengths: readonly number[], random: Random, say: (text: string) => void, sound: (name: 'lift' | 'drop' | 'wrong') => void, fleet?: Placement[]) {
     this.scene = scene;
     this.map = map;
     this.random = random;
     this.say = say;
+    this.sound = sound;
     this.fleet = fleet ?? randomFleet(map, lengths, random)!;
     this.refresh();
   }
@@ -52,6 +54,7 @@ export class Placing {
     const place = this.fleet[index];
     this.hand = { index, grip: place.cells.indexOf(at!.cell), vertical: place.step > 1, cells: [...place.cells], moved: false };
     this.scene.hold(index, place.cells, false);
+    this.sound('lift');
     return true;
   }
 
@@ -74,6 +77,7 @@ export class Placing {
     if (!cancelled && !problem) this.fleet[hand.index] = findPlacement(this.map, hand.cells)!;
     this.hand = null;
     this.refresh();
+    this.sound(problem ? 'wrong' : 'drop');
     if (problem) this.say(`${WHY[problem]} Kema joyiga qaytdi.`);
   }
 

@@ -47,20 +47,43 @@ footer button { box-shadow: 0 2px 6px rgb(20 8 2 / .35); }
 #otish:disabled { background: #a9857a; border-color: #8a665b; color: #f3e6d8; cursor: default; }
 [hidden] { display: none !important; }
 
-#sozlama {
+section#sozlama {
   position: fixed; right: max(.9rem, env(safe-area-inset-right)); bottom: var(--pastki, 4.4rem); width: min(21rem, calc(100vw - 1.8rem));
   display: grid; gap: .65rem; padding: .9rem; background: var(--qogoz); border: 1px solid var(--siyoh-och); border-radius: 3px; box-shadow: 0 8px 26px rgb(20 8 2 / .5);
 }
-#sozlama label { display: grid; grid-template-columns: 5rem 1fr; align-items: center; }
+#sozlama label { display: grid; grid-template-columns: 5rem 1fr 3.2rem; align-items: center; gap: 0 .6rem; }
+#sozlama label:has(select) { grid-template-columns: 5rem 1fr; }
 #sozlama .belgi { grid-template-columns: auto 1fr; gap: .6rem; min-height: 2rem; cursor: pointer; }
 #sozlama p { margin: 0; font-size: .9375rem; }
-#sozlama input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--siyoh); }
+#sozlama input { margin: 0; accent-color: var(--siyoh); }
+#sozlama [type='checkbox'] { width: 1.25rem; height: 1.25rem; }
+#sozlama [type='range'] { width: 100%; min-width: 0; height: 2.75rem; cursor: pointer; }
+#sozlama label output { text-align: right; font-variant-numeric: tabular-nums; }
 .qator { display: flex; flex-wrap: wrap; gap: .5rem; }
 .qator a { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; border-color: transparent; padding-inline: .3rem; }
 
 dialog { max-width: min(34rem, calc(100vw - 2rem)); color: inherit; background: var(--qogoz); border: 1px solid var(--siyoh-och); border-radius: 3px; padding: 1.1rem; }
 dialog::backdrop { background: rgb(20 10 4 / .55); }
-dialog h2 { margin: 0 0 .6rem; font-size: 1.15rem; }
+dialog h2 { margin: 0 0 .6rem; font-size: 1.35rem; line-height: 1.2; }
+.bosh { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; }
+.bosh h2 { margin: 0; }
+.yopish { flex: none; width: 2.75rem; padding: 0; margin: -.4rem -.6rem -.4rem 0; border-color: transparent; }
+.teng button { flex: 1 1 auto; }
+dialog#sozlama { width: min(25rem, calc(100vw - 2rem)); }
+dialog#sozlama[open] { display: grid; gap: .6rem; }
+#sozlama .izoh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding-top: .3rem; border-top: 1px solid var(--chiziq); font-size: .875rem; }
+
+/* Yo'riqnoma: to'rtta rasmli karta, rasmlari o'yindagi taxta ranglarida */
+#yordam { width: min(46rem, calc(100vw - 2rem)); max-width: none; }
+#yordam > p { margin: .3rem 0 0; }
+#yordam ol { list-style: none; margin: .9rem 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.4rem; }
+#yordam li { display: grid; grid-template-columns: 7.5rem 1fr; gap: .9rem; align-items: start; }
+#yordam svg { display: block; width: 100%; height: auto; font: 700 14px 'PT Serif', Georgia, serif; text-anchor: middle; fill: var(--siyoh); }
+#yordam li p { margin: .1rem 0 0; font-size: .9375rem; }
+#yordam .barmoq { display: none; }
+kbd { font: inherit; font-weight: 700; }
+@media (pointer: coarse) { #yordam .barmoq { display: block; } #yordam .sichqon { display: none; } }
+@media (max-width: 44rem) { #yordam ol { grid-template-columns: 1fr; gap: .8rem; } #yordam li { grid-template-columns: 6.5rem 1fr; gap: .8rem; } }
 dialog pre { margin: 0 0 .9rem; font: 400 .875rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
 
 /* O'yin sahifasi */
@@ -78,9 +101,9 @@ dialog pre { margin: 0 0 .9rem; font: 400 .875rem/1.5 ui-monospace, Consolas, mo
 .chokkan b, .chokkan .tegilgan { background: none; border: 1px solid var(--siyoh-och); opacity: .55; }
 .guruh { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 #xavf[aria-pressed='true'], #ekran[aria-pressed='true'] { background: var(--siyoh); color: #fbf6ea; }
-#tayyor, #oynash { background: var(--siyoh); border-color: var(--siyoh); color: #fbf6ea; font-weight: 700; }
-#tayyor:hover, #oynash:hover { background: #2c4060; }
-#sozlama #olchov { margin: 0; white-space: normal; border: 0; box-shadow: none; padding: 0; }
+#tayyor, #oynash, #yana { background: var(--siyoh); border-color: var(--siyoh); color: #fbf6ea; font-weight: 700; }
+#tayyor:hover, #oynash:hover, #yana:hover:enabled { background: #2c4060; }
+#sozlama #olchov { margin: 0; font-size: inherit; background: none; white-space: normal; border: 0; box-shadow: none; padding: 0; }
 
 #menyu {
   position: fixed; left: max(1rem, 5vw); top: 50%; translate: 0 -50%; width: min(25rem, calc(100vw - 2rem)); max-height: calc(100dvh - 6rem); overflow: auto;
@@ -103,7 +126,7 @@ fieldset label:has(:focus-visible) { outline: 3px solid #fff6dc; outline-offset:
 #ism::placeholder { color: var(--siyoh-och); opacity: 1; }
 
 /* Onlayn: kutish, taklif va izlash menyu varag'ining o'zida */
-[data-lobbi] #menyu > :not(h1, #lobbi) { display: none; }
+[data-lobbi] #menyu > :not(h1, #lobbi, #menyu-osti) { display: none; }
 #lobbi { display: grid; gap: .8rem; }
 #lobbi h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
 #havola-quti { display: grid; gap: .5rem; }
@@ -116,11 +139,16 @@ fieldset label:has(:focus-visible) { outline: 3px solid #fff6dc; outline-offset:
 #navbat.shoshil { background: var(--qizil); box-shadow: 0 0 0 2px #fbf6ea; }
 #natija-raqib { margin: 0 0 .8rem; font-weight: 700; }
 #yana:disabled { opacity: .6; cursor: default; }
-summary { cursor: pointer; min-height: 2rem; }
-details ol { margin: .2rem 0 0; padding-left: 1.3rem; display: grid; gap: .35rem; }
 #natija-gap { margin: 0 0 .8rem; }
-#natija-son { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1.2rem; margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
-#natija-son dd { margin: 0; font-weight: 700; }
+/* Natija: sarlavha yutuqda dengiz, mag'lubiyatda qum rangida */
+#natija { width: min(30rem, calc(100vw - 2rem)); }
+#natija h2 { margin: -1.1rem -1.1rem 1rem; padding: 1rem 1.1rem; font-size: 1.6rem; background: #1f5d7e; color: #fbf6ea; }
+#natija[data-holat='maglub'] h2 { background: #cfa468; color: var(--siyoh); }
+#natija-son { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 0 0 1rem; }
+#natija-son div { display: grid; justify-items: center; align-content: start; padding: .5rem .3rem; text-align: center; background: #f6ead0; border: 1px solid var(--chiziq); border-radius: 3px; }
+#natija-son dt { order: 1; font-size: .875rem; line-height: 1.2; }
+#natija-son dd { margin: 0; font-weight: 700; font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+#natija .qator button { flex: 1 1 auto; }
 
 @media (max-width: 40rem) {
   header, footer { gap: .4rem; padding-inline: .5rem; flex-wrap: wrap; }
@@ -167,11 +195,8 @@ details ol { margin: .2rem 0 0; padding-left: 1.3rem; display: grid; gap: .35rem
   .flot span { flex: 1 1 100%; line-height: 1.2; }
 }
 
-/* Tik menyu: tepada sahna, pastda menyu. «Sozlama» o'ng tepaga chiqadi */
+/* Tik menyu: tepada sahna, pastda menyu */
 .tik[data-faza='menyu'] {
-  footer { top: env(safe-area-inset-top); bottom: auto; justify-content: flex-end; }
-  footer > * { flex: none !important; }
-  #sozlama { top: calc(env(safe-area-inset-top) + 4rem); bottom: auto; z-index: 1; }
   #menyu {
     inset: auto 0 0; translate: none; margin-inline: auto; width: min(34rem, 100vw); max-height: calc(100dvh - env(safe-area-inset-top) - 4rem);
     border-width: 1px 0 0; border-radius: 10px 10px 0 0; padding: 1rem 1rem calc(.8rem + env(safe-area-inset-bottom));
@@ -194,12 +219,17 @@ details ol { margin: .2rem 0 0; padding-left: 1.3rem; display: grid; gap: .35rem
   #navbat { font-size: .875rem; padding-block: .05rem; }
   .flot { flex-wrap: nowrap; padding: .2rem .5rem; font-size: .875rem; gap: .22rem; }
   .kema b { width: .34rem; height: .5rem; }
-  #menyu { width: min(25rem, 48vw); max-height: calc(100dvh - 1rem); left: max(1rem, env(safe-area-inset-left)); padding: .8rem 1rem; }
-  #sozlama { max-height: calc(100dvh - 4rem); overflow: auto; }
+  #menyu { width: min(25rem, 48vw); max-height: calc(100dvh - 1rem); left: max(1rem, env(safe-area-inset-left)); padding: .55rem 1rem; }
   #menyu fieldset label { min-height: 2.5rem; padding-block: .1rem; }
   #menyu > p { display: none; }
   #menyu, #menyu form { gap: .45rem; }
   #menyu h1 { font-size: 1.6rem; }
   #menyu #oynash { min-height: 2.75rem; }
-  [data-faza='menyu'] footer { justify-content: flex-end; }
+  #menyu-osti { position: absolute; top: .6rem; right: 1rem; }
+  #menyu-osti button { padding-inline: .7rem; font-size: .9375rem; }
+  dialog { padding: .8rem 1.1rem; }
+  #natija h2 { margin-top: -.8rem; padding-block: .6rem; }
+  dialog#sozlama { width: min(44rem, calc(100vw - 2rem)); max-width: none; }
+  dialog#sozlama[open] { grid-template-columns: 1fr 1fr; gap: .5rem 1.6rem; }
+  #sozlama > :is(.bosh, p, .qator, .izoh) { grid-column: 1 / -1; }
 }

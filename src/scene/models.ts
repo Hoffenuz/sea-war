@@ -1,14 +1,14 @@
 // Blender modellari: bitta GLB, bitta material, ranglari uchlarda. Hammasi InstancedMesh bo'lib chiziladi.
 import {
-  BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, type Mesh, MeshStandardNodeMaterial, Object3D,
+  BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, type Matrix4, type Mesh, MeshStandardNodeMaterial, type NodeMaterial, Object3D,
 } from 'three/webgpu';
 import { attribute, dot, float, mix, normalLocal, positionWorld, smoothstep, varying, vec2, vec3 } from 'three/tsl';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type V2, finish, ink, lin, noiseAt } from './shared.ts';
 
-export type ModelName = 'kema_flagman' | 'kema_kreyser' | 'kema_korvet' | 'kema_kater' | 'belgi_buy' | 'belgi_tegish'
-  | 'manzara_mayoq' | 'manzara_qoya' | 'buyum_chiroq' | 'buyum_chiroq_shisha';
+export type ModelName = 'kema_flagman' | 'kema_kreyser' | 'kema_korvet' | 'kema_kater' | 'korvet_sonar_burish' | 'belgi_buy' | 'belgi_tegish'
+  | 'manzara_mayoq' | 'manzara_qoya' | 'manzara_qamish' | 'manzara_saksovul' | 'buyum_chiroq' | 'buyum_chiroq_shisha' | 'buyum_kompas' | 'buyum_durbin';
 export type Models = Record<ModelName, BufferGeometry>;
 
 export async function loadModels(url: string): Promise<Models> {
@@ -65,7 +65,7 @@ export class Crowd {
   readonly mesh: InstancedMesh;
   private readonly state: InstancedBufferAttribute;
 
-  constructor(geometry: BufferGeometry, material: MeshStandardNodeMaterial, capacity: number) {
+  constructor(geometry: BufferGeometry, material: NodeMaterial, capacity: number) {
     const own = geometry.clone();
     this.state = new InstancedBufferAttribute(new Float32Array(capacity * 2), 2);
     this.state.setUsage(DynamicDrawUsage);
@@ -77,12 +77,18 @@ export class Crowd {
     for (let i = 0; i < capacity; i++) this.hide(i);
   }
 
-  put(i: number, x: number, y: number, z: number, yaw = 0, scale = 1, roll = 0, pitch = 0): void {
+  /** Qaytadi: qo'yilgan joyi. Umumiy obyekt, keyingi chaqiruvgacha yaroqli */
+  put(i: number, x: number, y: number, z: number, yaw = 0, scale = 1, roll = 0, pitch = 0): Matrix4 {
     dummy.position.set(x, y, z);
     dummy.rotation.set(roll, yaw, pitch, 'YXZ');
     dummy.scale.setScalar(scale);
     dummy.updateMatrix();
-    this.mesh.setMatrixAt(i, dummy.matrix);
+    this.set(i, dummy.matrix);
+    return dummy.matrix;
+  }
+
+  set(i: number, at: Matrix4): void {
+    this.mesh.setMatrixAt(i, at);
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 

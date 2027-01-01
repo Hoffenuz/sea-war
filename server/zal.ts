@@ -10,7 +10,7 @@ import { type Clock, CODE_LENGTH, CODE_LETTERS, type EndReason, type Ending, typ
 const { placementSec, turnSec, missedTurnsToLose } = config.timers;
 /** Raqib o'qining animatsiyasi va tarmoq kechikishi o'yinchining vaqtidan olinmaydi */
 const WATCH_MS = 3000, NET_MS = 1000;
-const MINUTE = 60_000, MAX_ROOMS = 2000, WAITING_PER_IP = 20;
+const MINUTE = 60_000, MAX_ROOMS = 2000, WAITING_PER_IP = 20, ROOMS_PER_IP = 80, AWAY_MS = 5 * MINUTE;
 export const MAPS: Record<OnlineMode, readonly MapName[]> = { mavj: config.modes.mavj.maps as MapName[], tezkor: config.modes.tezkor.maps as MapName[] };
 
 /** manzil faqat xotirada: bir joydan juda ko'p bo'sh xona ochilmasligi uchun, diskka yozilmaydi */
@@ -126,11 +126,13 @@ export class Hall {
   private problem(id: string, sabab: Problem): null { this.send(id, { t: 'xato', sabab }); return null; }
 
   private open(person: Person, rejim: OnlineMode, xarita: MapName, ochiq: boolean): Room | null {
-    const waiting = [...this.rooms.values()].filter((r) => r.bosqich === 'kutish'), host = (r: Room) => this.people.get(r.odam[0]);
-    const near = person.manzil ? waiting.filter((r) => host(r)?.manzil === person.manzil) : [], full = this.rooms.size >= MAX_ROOMS;
-    if (full || near.length >= WAITING_PER_IP) {
-      // Egasi chiqib ketgan eng eski bo'sh xona o'rnini beradi
-      const old = (full ? waiting : near).find((r) => !host(r)?.online && !r.odam[1]);
+    const all = [...this.rooms.values()], host = (r: Room) => this.people.get(r.odam[0]), near = person.manzil ? all.filter((r) => host(r)?.manzil === person.manzil) : [];
+    const full = this.rooms.size >= MAX_ROOMS, waiting = (r: Room) => r.bosqich === 'kutish';
+    if (near.length >= ROOMS_PER_IP) return this.problem(person.id, 'toldi');
+    if (full || near.filter(waiting).length >= WAITING_PER_IP) {
+      // Faqat tashlab ketilgan xona o'rnini beradi: havola yuborish uchun boshqa ilovaga o'tgan odamniki turaveradi
+      const gone = (r: Room) => { const p = host(r); return !p || (!p.online && this.now() - p.seen > AWAY_MS); };
+      const old = (full ? all : near).find((r) => waiting(r) && !r.odam[1] && gone(r));
       if (!old) return this.problem(person.id, 'toldi');
       this.close(old);
     }

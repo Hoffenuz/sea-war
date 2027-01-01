@@ -39,7 +39,7 @@ Chegara — uchburchaklar soni. «Bosqich» ustuni [ish rejasiga](07-ish-rejasi.
 | Ramka va burchaklar | 1 | 500 | 4 | Chuqur sathdan baland emas |
 | Mayoq (Borsakelmas) | 1 | 1200 | 4 | Balandligi 1,5 katakdan oshmaydi |
 | Port krani (Mo'ynoq), qamish chayla (Delta), to'g'on darvozasi (Ko'korol), tosh minora (Ustyurt) | 4 | 1500 | 5 | Har xaritaning `#` katagida turadigan belgisi |
-| Qoya, qamish, saksovul | 3+1+2 | 200 / 60 / 300 | 4 | Bezak |
+| Qoya, qamish, saksovul | 1+1+1 | 200 / 320 / 300 | 4 | Bezak. Qamish Delta va Qamishzorda, boshqa xaritalarda saksovul |
 | Stol, chiroq, kompas, o'ralgan xarita | 4 | 1500 jami | 4 | Fon |
 | Saqo | 1 | 3500, 20 tagacha suyak | 5 | Harakatlari: tinch, gapirish, quvonch, xafa, uchish |
 | Boss byusti: Zang, Quyun, Izsiz, Sho'rxon, Sarob | 5 | 3000 | 5 | Bitta umumiy asos, har biriga o'z materiali va bosh kiyimi. Suyaksiz, 2–3 shakl kaliti (shape key) |
@@ -60,30 +60,29 @@ Har kemaning bortida nomi yoziladi. «Laqqa cho'kdi» degan xabar «korvet cho'k
 
 - Dastur: Blender 5.1.1, faqat EEVEE (videokarta GTX 1660 Ti).
 - O'lcham: 1 katak = 1 birlik. Kemaning markazi nuqta (0, 0, 0) da, suv chizig'i Z = 0 da, tumshug'i +X tomonda.
-- **Hamma model — bitta material.** Rang uchlarda saqlanadi (`COLOR_0`), alfa kanali esa yaltiroqlik: 0 xira, 1 silliq. Tekstura fayli kerak emas, bir turdagi hamma kema bitta buyruqda chiziladi. Zang, qum va qog'oz ko'rinishini shader shu ranglardan o'zi chiqaradi. Konsept kemalarda avval 7 tadan material bor edi, 20 ta kema 140 ta chizish buyrug'i bo'lardi. Eksport skripti ularni bittaga keltiradi. Bortdagi nom kabi yozuvlar uchun 4-bosqichda bitta kichik tekstura qo'shiladi.
+- **Hamma model — bitta material.** Rang uchlarda saqlanadi (`COLOR_0`), alfa kanali esa yaltiroqlik: 0 xira, 1 silliq. Tekstura fayli kerak emas, bir turdagi hamma kema bitta buyruqda chiziladi. Zang, qum va qog'oz ko'rinishini shader shu ranglardan o'zi chiqaradi. Konsept kemalarda avval 7 tadan material bor edi, 20 ta kema 140 ta chizish buyrug'i bo'lardi. Eksport skripti ularni bittaga keltiradi. Bortdagi nomlar bitta umumiy teksturada, uni kod sahifa ochilganda chizadi.
 - Aylanadigan qism (sonar diski, to'p) alohida obyekt bo'ladi va nomi `_burish` bilan tugaydi.
 - Nomlar: `kema_flagman`, `manzara_mayoq`, `qahramon_saqo`. Probel va kirill harfi bo'lmaydi.
-- Faska (bevel) va boshqa modifikatorlar eksportda qo'llanadi, manba `.blend` faylda ochiq qoladi.
+- Modellar qo'lda emas, skript bilan quriladi: o'lcham yoki rang o'zgarsa, [modellar.py](../blender/modellar/modellar.py) da bir qator tuzatiladi. Soya ham (AO) o'sha yerda hisoblanib, uch rangiga singdiriladi.
 - Manbalar `blender/`, tayyor GLB fayllar `public/assets/` da.
 
 ## Eksport
 
-Zanjir ishlayapti, sinov sahifasi modellarni shundan oladi. `blender` — `C:\Program Files\Blender Foundation\Blender 5.1\blender.exe`.
-
 ```
-blender -b --factory-startup --python-exit-code 1 -P blender/konsept/eksport.py -- konsept.glb
-npx @gltf-transform/cli meshopt konsept.glb public/assets/konsept.glb
+npm run modellar
 ```
 
-Bitta faylda o'nta model bor: Blender'dan 356 KB chiqadi, siqilgach 78 KB qoladi.
+Bu buyruq Blender'ni oynasiz ochadi, hamma modelni quradi, uchburchaklarini sanaydi va siqib [public/assets/modellar.glb](../public/assets/modellar.glb) ga yozadi. Bitta faylda 15 ta model: Blender'dan 1,1 MB chiqadi, siqilgach 294 KB qoladi.
 
-| Konsept model | Uchburchak | | Konsept model | Uchburchak |
+| Model | Uchburchak | | Model | Uchburchak |
 |---|---|---|---|---|
-| Flagman | 1512 | | Tegish belgisi | 726 |
-| Kreyser | 1228 | | Mayoq | 920 |
-| Korvet | 976 | | Qoyalar | 120 |
-| Kater | 628 | | Chiroq | 276 |
-| Buy | 316 | | Chiroq shishasi | 156 |
+| Flagman | 3858 | | Qoya | 140 |
+| Kreyser | 2648 | | Qamish | 308 |
+| Korvet, sonari bilan | 1832 | | Saksovul | 280 |
+| Kater | 904 | | Chiroq va shishasi | 960 |
+| Buy | 200 | | Kompas | 650 |
+| Tegish belgisi | 208 | | Durbin | 572 |
+| Mayoq | 932 | | | |
 
 O'rnatilgan Blender'ning glTF eksportida Meshopt yo'q, faqat Draco bor. Shuning uchun siqish `gltf-transform` da qilinadi. Saqo uchun `export_animations=True`.
 
@@ -108,4 +107,12 @@ Asosiy g'oya: **ovoz ham dengiz bilan qaytadi.** Jang boshida shamol va qum shit
 | Interfeys | qog'oz shitirlashi, kema joyiga o'tirishi, tugma, vaqt tugayapti |
 | Musiqa | menyu, jang (2 qatlam: xotirjam va tarang), boss, g'alaba, mag'lubiyat. Dutor va qo'biz ohangi asosida |
 
-Tovushlar o'zimizniki yoki CC0 litsenziyali bo'ladi, manbasi `docs/litsenziyalar.md` da qayd qilinadi. Hajmi jami 3 MB dan oshmaydi.
+**Holati (2027-yil 1-yanvar):** qobiliyat va boss tovushlaridan boshqa hammasi tayyor.
+
+**Tovush fayli yo'q.** Hamma tovushni brauzerning o'zi yasaydi (Web Audio), shuning uchun yuklanadigan hajm nol va begona litsenziya kerak emas. Dutor tori Karplus–Strong usulida hisoblanadi, qo'biz arra to'lqinidan, shovqinlar esa filtrlangan shovqindan olinadi.
+
+- [asbob.ts](../src/audio/asbob.ts) — har tovush va kuyning o'zi, [ovoz.ts](../src/audio/ovoz.ts) — balandlik, kuy almashishi, dengiz nisbati.
+- Brauzer ovozga birinchi bosishdan keyin ruxsat beradi. Varaq yopilsa, ovoz to'xtaydi.
+- «Sozlama»da Tovush va Musiqa alohida suriladi, tanlov eslab qolinadi.
+- Ikkala tomondan birida ikki va undan kam kema qolsa, kuy tarang qatlamga o'tadi.
+- O'lchov: `node tools/ovoz/olchov.mjs` har tovushning balandligini, uzunligini va buzilmaganini jadvalda ko'rsatadi; papka berilsa, WAV ham yozadi.

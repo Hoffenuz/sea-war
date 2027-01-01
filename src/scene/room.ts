@@ -128,11 +128,13 @@ export class Room {
     const roll = (x: number, z: number, long: number, turn: number) => paint(new CylinderGeometry(0.33, 0.33, long, 20).rotateZ(Math.PI / 2).rotateY(turn).translate(x, TABLE + 0.33, z), '#dcc79c', 0);
     const lamp = models.buyum_chiroq.clone().translate(LAMP.x, TABLE, LAMP.z);
     const rolls = new Mesh(mergeGeometries([roll(-8.7, -10.3, 6.4, 0.05), roll(9.2, -10.2, 5.6, -0.07)]), solid), brass = new Mesh(lamp, solid);
+    const tools = new Mesh(mergeGeometries([models.buyum_kompas.clone().rotateY(0.5).translate(-3.1, TABLE, -9.7), models.buyum_durbin.clone().rotateY(0.28).translate(4.0, TABLE, -9.9)]), solid);
+    tools.castShadow = tools.receiveShadow = true;
     const glass = new MeshBasicNodeMaterial(), upright = positionWorld.y.sub(TABLE);
     glass.outputNode = vec4(toScreen(mix(lin('#ff9a3c'), lin('#ffe9bd'), smoothstep(0.9, 1.9, upright)).mul(1.5)), 1);
     const flame = new Mesh(models.buyum_chiroq_shisha.clone().translate(LAMP.x, TABLE, LAMP.z), glass);
     rolls.castShadow = brass.castShadow = rolls.receiveShadow = true;
-    this.things.add(rolls, brass, flame);
+    this.things.add(rolls, brass, tools, flame);
 
     const air = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false }), up = normalWorld.y.negate();
     air.outputNode = vec4(mix(mix(ink('#f6d9a8'), ink('#cfe0dd'), smoothstep(0, 0.14, up)), ink('#4f93b5'), smoothstep(0.1, 0.6, up)), output.a);

@@ -15,6 +15,7 @@
     "serverga": "tsc --noEmit && vite build --config vite.server.config.ts && scp dist-server/mavj.mjs vps2:/opt/mavj/yangi.mjs && ssh vps2 \"mv /opt/mavj/yangi.mjs /opt/mavj/mavj.mjs && systemctl restart mavj && sleep 2 && curl -fsS 127.0.0.1:8787/holat\"",
     "test": "vitest run",
     "test:sahna": "playwright test",
+    "modellar": "node tools/modellar.mjs",
     "balans": "node tools/balans/measure.mjs"
   },
   "dependencies": {

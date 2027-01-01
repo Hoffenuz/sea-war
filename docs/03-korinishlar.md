@@ -12,7 +12,7 @@ O'yinda uchta alohida grafika yo'q. Bitta 3D sahna bor, faqat kamera va ikkita s
 | Qog'oz va siyoh | to'liq | yo'q | yo'q |
 | Kim yoqadi | o'yinchi (M yoki tugma) | o'yinchi | o'yin o'zi, o'tkazib yuborsa bo'ladi |
 
-Quyidagi uch kadr brauzerdagi sinov sahifasidan olingan. Uchalasida bitta jang: [ssenariydagi misol](01-ssenariy.md#bitta-jang-qanday-otadi). Xarita va Maket'da 7-raund oxiri, Kino'da undan keyingi o'q. Modellar va suv hali yakuniy emas. Ko'rinish qayerga borishi kerakligini Blender'da yasalgan konsept-kadrlar ko'rsatadi: [Xarita](rasmlar/xarita.jpg), [Maket](rasmlar/maket.jpg), [Kino](rasmlar/kino.jpg). 4-bosqichda o'yin ular bilan yonma-yon solishtiriladi.
+Quyidagi uch kadr brauzerdagi sinov sahifasidan olingan. Uchalasida bitta jang: [ssenariydagi misol](01-ssenariy.md#bitta-jang-qanday-otadi). Xarita va Maket'da 7-raund oxiri, Kino'da undan keyingi o'q. Kadrlar 1-bosqichdagi sodda modellar bilan olingan, hozirgi ko'rinish: [jang kadri](rasmlar/oyin-jang.jpg). Mo'ljal bo'lgan konsept-kadrlar: [Xarita](rasmlar/xarita.jpg), [Maket](rasmlar/maket.jpg), [Kino](rasmlar/kino.jpg).
 
 ### 1. Xarita ko'rinishi
 
@@ -100,6 +100,15 @@ Tab ataylab band qilinmagan: brauzerda u tugmadan tugmaga o'tadi, faqat klaviatu
 Telefonda otish ikki bosqichli. 360 px enli ekranda bitta katak taxminan 33 px chiqadi, bu barmoq uchun kichik. Bir marta adashib tegish jangni hal qilib qo'ymasligi kerak.
 
 **Relyef yordamchisi:** nishon yopiq katakda turganda suv yetishi mumkin bo'lgan qo'shnilar suv rangiga bo'yalib turadi (o'z dengizingizda qum rangiga: u yerda o'q suvni quritadi). Buy ustida turganda esa u sanaydigan kataklar sariq yonadi. «Suv yuqoriga chiqmaydi» qoidasini o'yinchi matndan emas, shu yorug'likdan o'rganadi.
+
+## Menyu oynalari
+
+- **Bosh menyu:** kim bilan, qaysi jang, raqib, xarita. Hamma telefonda surilmasdan sig'adi. Ostida «Qanday o'ynaladi?» va «Sozlama».
+- **Sozlama:** tovush, musiqa, sifat, Kino, to'liq ekran, bosh menyuga qaytish. Jangda ham ochiladi, onlayn jangda vaqt to'xtamaydi.
+- **Qanday o'ynaladi?** To'rtta rasmli karta: otish, buy raqami, suvning oqishi, joylash qoidasi. Ostidagi boshqaruv izohi telefon va kompyuterda har xil.
+- **Natija:** g'alaba yoki mag'lubiyat, raund, otilgan o'qlar, aniqlik.
+
+Sozlama va yo'riqnoma Esc, ✕ yoki tashqarisini bosish bilan yopiladi.
 
 ## Joylashtirish ekrani
 

@@ -65,7 +65,7 @@ export async function openStage(say: (text: string) => void) {
   };
   for (const b of views) b.addEventListener('click', () => stage.show(b.dataset.view as View));
   const panel = $('sozlama'), opener = $('ochish');
-  opener.addEventListener('click', () => { panel.hidden = !panel.hidden; opener.setAttribute('aria-expanded', String(!panel.hidden)); });
+  if (!(panel instanceof HTMLDialogElement)) opener.addEventListener('click', () => { panel.hidden = !panel.hidden; opener.setAttribute('aria-expanded', String(!panel.hidden)); });
   return stage;
 }
 export type Stage = Awaited<ReturnType<typeof openStage>>;

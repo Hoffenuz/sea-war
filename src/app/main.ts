@@ -16,6 +16,8 @@ import { goFull, setupScreen } from '../ui/ekran.ts';
 import { createLobby } from '../ui/lobbi.ts';
 import { drawMini } from '../ui/mini.ts';
 import { Placing } from '../ui/placing.ts';
+import { closeDialogs, setupDialogs, setupSound } from '../ui/oynalar.ts';
+import { Sound } from '../audio/ovoz.ts';
 import { MAP_TITLES } from './battle.ts';
 import { $, failed, openStage } from './stage.ts';
 
@@ -40,10 +42,10 @@ const SITE = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'https://g
 const CLASSES = ['', 'Kater', 'Korvet', 'Kreyser', 'Flagman'];
 
 async function start(): Promise<void> {
-  const say = (text: string) => { $('xabar').textContent = text; };
+  const say = (text: string) => { $('xabar').textContent = text; }, sound = new Sound();
   const stage = await openStage(say), { canvas, params, renderer, scene, rig, show } = stage;
   const film = $<HTMLInputElement>('film'), turnLabel = $('navbat'), fireButton = $<HTMLButtonElement>('otish'), mini = $<HTMLButtonElement>('mini'), leave = $<HTMLDialogElement>('chiqish');
-  const form = $<HTMLFormElement>('tanlash'), mapSelect = $<HTMLSelectElement>('xarita'), dialog = $<HTMLDialogElement>('natija'), danger = $('xavf'), panel = $('sozlama'), opener = $('ochish');
+  const form = $<HTMLFormElement>('tanlash'), mapSelect = $<HTMLSelectElement>('xarita'), dialog = $<HTMLDialogElement>('natija'), danger = $('xavf');
 
   let seed = Number(params.get('urug') ?? 0) || (Math.random() * 1e9) | 0;
   let phase: Phase = 'menyu', choice: Choice = { kim: 'bot', ism: '', rejim: 'mavj', raqib: 'matros', xarita: 'borsakelmas' };
@@ -73,8 +75,9 @@ async function start(): Promise<void> {
     turnLabel.hidden = next === 'menyu' || (next === 'joylash' && !room);
     $('xabar-quti').hidden = next === 'menyu';
     $('menyuga').hidden = next === 'menyu';
-    panel.hidden = true;
-    opener.setAttribute('aria-expanded', 'false');
+    $('ochish').hidden = next === 'menyu'; // menyuda o'z tugmasi bor
+    closeDialogs();
+    sound.mood(next === 'jang' ? 'jang' : 'menyu');
     controls.clear();
     offer(false);
     layout();
@@ -128,6 +131,16 @@ async function start(): Promise<void> {
     $('navbat-gap').textContent = phase === 'tamom' ? 'Jang tugadi' : game.turn === ME ? `Sizning navbatingiz · ${game.shots + 1}-o'q` : room ? `${foeName()} navbati` : `${foeName()} otmoqda`;
     turnLabel.dataset.kim = game.turn === ME ? 'men' : 'raqib';
     drawOther();
+    // Kemalar kam qolsa kuy tezlashadi; suv qaytgani sari to'lqin ovozi kuchayadi
+    const sea = game.board(BOT), dry = game.map.level.filter((l) => l >= 0).length, sunk = (who: Player) => game!.board(who).ships.filter((s) => s.sunk).length;
+    if (phase === 'jang') sound.mood(config.modes[game.mode].fleet.length - Math.max(sunk(ME), sunk(BOT)) <= 2 ? 'tarang' : 'jang');
+    sound.sea(sea.water.reduce((a, b) => a + b, 0) / dry);
+  };
+  /** O'q tushgan zahoti: yozuv, flot va tovush */
+  const landed = (e: GameEvent & { type: 'oq' }) => {
+    say(describe(e));
+    drawFleets();
+    sound.land({ result: e.result, n: e.result === 'miss' ? game!.board(e.by === ME ? BOT : ME).number(e.cell) : 0, cells: e.flow.length, length: e.sunk?.length ?? 0, dry: e.by === ME });
   };
 
   // ------------------------------------------------------------ menyu va joylashtirish
@@ -174,7 +187,7 @@ async function start(): Promise<void> {
     random = createRandom(seed);
     focus('mine');
     show('xarita');
-    placing = new Placing(scene, mapByName(setup().xarita), config.modes[setup().rejim].fleet, random, say, fleet);
+    placing = new Placing(scene, mapByName(setup().xarita), config.modes[setup().rejim].fleet, random, say, (name) => sound.play(name), fleet);
     setPhase('joylash');
     lockPlacing();
     say("Kemani suring, burish uchun ustiga bosing. Bo'lgach, «Tayyor»ni bosing.");
@@ -223,7 +236,8 @@ async function start(): Promise<void> {
     const now = round;
     for (const e of (game as Match).apply(by, action)) {
       if (e.type === 'oq') {
-        await scene.fire(BOARD[by === ME ? BOT : ME], e.cell, e, film.checked, () => { say(describe(e)); drawFleets(); });
+        sound.shot(by === ME);
+        await scene.fire(BOARD[by === ME ? BOT : ME], e.cell, e, film.checked, () => landed(e));
       }
       if (now !== round) return false;
       if (e.type === 'tamom') { void finish(e.winner, action.type === 'oq' ? action.cell : 0); return false; }
@@ -263,6 +277,7 @@ async function start(): Promise<void> {
       if (now !== round) return;
     }
     busy = false;
+    sound.play('turn');
     focus('foe');
     drawFleets();
     offer();
@@ -276,6 +291,7 @@ async function start(): Promise<void> {
     const now = round;
     busy = true;
     drawFleets();
+    sound.end(won);
     const why = ending === 'chiqdi' && won ? `${foe} jangdan chiqib ketdi.` : ending === 'vaqt' ? (won ? `${foe} uch navbat ketma-ket otmadi.` : 'Uch navbat ketma-ket otmadingiz.') : '';
     say(why || (won ? 'Dengiz qaytdi! Siz yutdingiz.' : 'Dengizingiz qurib qoldi. Raqib yutdi.'));
     focus(won ? 'foe' : 'mine');
@@ -285,10 +301,11 @@ async function start(): Promise<void> {
     await scene.pause(1.2);
     if (now !== round) return;
     const left = over.board(ME).ships.filter((s) => !s.sunk).length, his = over.board(BOT), hits = config.modes[over.mode].fleet.reduce((a, b) => a + b, 0) - his.left, shots = hits + his.buoy.reduce((a, b) => a + b, 0);
+    dialog.dataset.holat = won ? 'yutuq' : 'maglub';
     $('natija-nomi').textContent = won ? 'Dengiz qaytdi!' : 'Bu safar dengiz qaytmadi';
     $('natija-gap').textContent = why ? `${why} ${won ? "G'alaba sizniki." : "Jang raqibga o'tdi."}` : won ? `${foe} yengildi, ${left} ta kemangiz suzib qoldi.` : `${foe} yutdi. Uning ${his.left} ta bo'lagi topilmay qoldi, joylari endi taxtada ko'rinib turibdi.`;
     const numbers: [string, string][] = [['Raund', String(over.round)], ["Otgan o'qingiz", String(shots)], ['Aniqlik', shots ? `${Math.round((100 * hits) / shots)}%` : '—']];
-    $('natija-son').replaceChildren(...numbers.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })]));
+    $('natija-son').replaceChildren(...numbers.map(([k, v]) => { const tile = document.createElement('div'); tile.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return tile; }));
     drawRival();
     if (!dialog.open) dialog.showModal();
   };
@@ -311,9 +328,13 @@ async function start(): Promise<void> {
     // Raqib o'qi ko'rsatilayotgan paytda ortiqcha soniyalar ko'rinmaydi
     const sec = left === null ? 0 : Math.min(Math.ceil(left / 1000), phase === 'jang' ? config.timers.turnSec : config.timers.placementSec);
     box.textContent = left === null ? '' : ` · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    turnLabel.classList.toggle('shoshil', left !== null && sec <= 5 && (phase === 'joylash' || game?.turn === ME));
+    const hurry = left !== null && sec <= 5 && (phase === 'joylash' ? !sent : game?.turn === ME);
+    turnLabel.classList.toggle('shoshil', hurry);
+    if (hurry && sec !== ticked && sec > 0) sound.play('tick');
+    ticked = hurry ? sec : 0;
     if (phase === 'joylash' && left !== null && left < 800 && !sent) sendFleet();
   };
+  let ticked = 0;
   setInterval(drawClock, 250);
 
   /** Boshqa oynada bo'lgan o'yinchini varaq nomi bilan chaqiradi */
@@ -429,7 +450,7 @@ async function start(): Promise<void> {
     if (full.tamom) { conclude(online, full.tamom); return; }
     const mine = online.turn === ME, name = foeName();
     say(fresh && online.round === 1 && !online.shots ? (mine ? 'Birinchi siz otasiz. Sarob dengizidan katak tanlang.' : `Birinchi ${name} otadi.`) : mine ? 'Jang davom etadi, navbat sizniki.' : `Jang davom etadi, ${name} navbati.`);
-    if (mine) call('Navbat sizniki!');
+    if (mine) { call('Navbat sizniki!'); sound.play('turn'); }
     settle();
     layout();
   };
@@ -454,19 +475,20 @@ async function start(): Promise<void> {
   const fireOnline = async (online: OnlineGame, cell: number): Promise<void> => {
     if (!link?.send({ t: 'oq', katak: cell })) { say('Aloqa tiklanyapti, bir oz kuting.'); return; }
     const now = round;
-    let agreed = true, landed = () => {};
+    let agreed = true, show = () => {};
     busy = true;
     lastCell = cell;
     offer(false);
     scene.aim(null);
     const outcome = new Promise<Extract<ToClient, { t: 'natija' }>>((done) => { result = done; }).then((m) => {
       const shot: Shot = online.mineShot(m.k, m.n, m.o, m.s);
-      landed = () => { say(describe(shot)); drawFleets(); };
+      show = () => landed(shot);
       agreed = online.agrees(m.c);
       scene.addShips();
       return shot;
     });
-    await scene.fire('foe', cell, outcome, film.checked, () => { if (now === round) landed(); });
+    sound.shot(true);
+    await scene.fire('foe', cell, outcome, film.checked, () => { if (now === round) show(); });
     if (now !== round) return;
     if (!agreed) { link?.send({ t: 'holat' }); return; }
     if (online.turn !== ME) await scene.pause(0.7);
@@ -497,13 +519,14 @@ async function start(): Promise<void> {
       if (now !== round) return;
       const shot = online.foeShot(m.k), agreed = online.agrees(m.c);
       lastCell = m.k;
-      await scene.fire('mine', m.k, shot, film.checked, () => { if (now === round) { say(describe(shot)); drawFleets(); } });
+      sound.shot(false);
+      await scene.fire('mine', m.k, shot, film.checked, () => { if (now === round) landed(shot); });
       if (now !== round) return;
       if (!agreed) { link?.send({ t: 'holat' }); return; }
       await scene.pause(0.3);
       if (now !== round) return;
     }
-    if (online.turn === ME) call('Navbat sizniki!');
+    if (online.turn === ME) { call('Navbat sizniki!'); sound.play('turn'); }
     settle();
   };
 
@@ -576,9 +599,11 @@ async function start(): Promise<void> {
   $('yana').addEventListener('click', again);
   $('yakun').addEventListener('click', () => { if (!dialog.open && $('natija-nomi').textContent) dialog.showModal(); });
   $('natija-menyu').addEventListener('click', () => { dialog.close(); menu(); });
-  $('menyuga').addEventListener('click', () => { if (phase !== 'jang') { menu(); return; } $('chiqish-gap').textContent = room ? "Hozir chiqsangiz, jangda yutqazgan hisoblanasiz." : "Bosh menyuga chiqilsa, bu jang yo'qoladi."; leave.showModal(); }); // confirm() to'liq ekrandan chiqarib yuboradi
+  $('menyuga').addEventListener('click', () => { closeDialogs(); if (phase !== 'jang') { menu(); return; } $('chiqish-gap').textContent = room ? "Hozir chiqsangiz, jangda yutqazgan hisoblanasiz." : "Bosh menyuga chiqilsa, bu jang yo'qoladi."; leave.showModal(); }); // confirm() to'liq ekrandan chiqarib yuboradi
   $('chiqish-ha').addEventListener('click', () => { leave.close(); menu(); });
   setupScreen($<HTMLButtonElement>('ekran'), $('ekran-izoh'));
+  setupDialogs();
+  setupSound(sound);
   const store = () => { try { localStorage.setItem(SAVED, JSON.stringify(choice)); } catch { /* yopiq rejimda xotira bo'lmasligi mumkin */ } };
   form.addEventListener('change', readChoice);
   form.addEventListener('submit', (e) => {
@@ -608,7 +633,7 @@ async function start(): Promise<void> {
   layout();
   const kept = await unfinished();
   if (kept && phase === 'menyu' && !link) { resuming = true; lobby.connecting('Jangingizga qaytyapmiz…'); layout(); connect(kept); } else if (!link) openInvite();
-  if (import.meta.env.DEV || params.has('tekshiruv')) Object.assign(window, { mavj: { scene, renderer, show, fire, still: stage.still, phase: () => phase, busy: () => busy, match: () => game, placing: () => placing } });
+  if (import.meta.env.DEV || params.has('tekshiruv')) Object.assign(window, { mavj: { scene, renderer, show, fire, still: stage.still, sound, phase: () => phase, busy: () => busy, match: () => game, placing: () => placing } });
 }
 
 start().catch(failed);

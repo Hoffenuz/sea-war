@@ -46,6 +46,7 @@ Har bosqich oxirida ko'rib, sinab bo'ladigan narsa chiqadi, davom etish yoki o'z
 
 - **Qilinadi:** to'rt kema, buy, tegish belgisi, ramka, mayoq, manzara, stol; suv va sharshara; Kino; asosiy tovushlar.
 - **Tayyor, agar:** har model [5-hujjatdagi ro'yxatdan](05-modellar-va-ovoz.md#model-qabul-qilinadi-agar) o'tsa; o'yin kadri konsept-kadr yonida undan yomon ko'rinmasa; [byudjet](06-texnik-reja.md#byudjet) saqlansa.
+- **Holati (2027-yil 1-yanvar):** qilindi, saytda. 15 ta model yangidan yasaldi, kema nomlari bortida, ovoz va musiqa qo'shildi, menyular qayta qurildi. Eng og'ir sahna 177 ming uchburchak, kompyuterda 180 FPS. Telefondagi tezlik hali o'lchanmagan.
 
 ### 5. Qobiliyatlar va kampaniya
 

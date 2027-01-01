@@ -3,7 +3,7 @@ import { type Page, devices, expect, test } from '@playwright/test';
 import type { Vector3 } from 'three';
 
 interface Hook {
-  scene: { tick(dt: number): void; rig: { camera: { position: Vector3 }; view: string } };
+  scene: { renderer: { render: (...a: unknown[]) => void }; tick(dt: number): void; rig: { camera: { position: Vector3 }; view: string } };
   phase(): string;
   busy(): boolean;
   placing(): { fleet: { cells: number[]; step: number }[] } | null;
@@ -134,6 +134,46 @@ test('jang o\'rtasida menyuga chiqib, yangisini boshlasa bo\'ladi; o\'z taxtasig
   expect(problems).toEqual([]);
 });
 
+test('sozlama va yo\'riqnoma oynalari: ochiladi, yopiladi, ovoz balandligi saqlanadi, tovush chiqadi', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const problems = await open(page), menu = page.locator('#menyu'), settings = page.locator('#sozlama'), help = page.locator('#yordam');
+  // Dasturga ketgan signal o'lchanadi: ovoz haqiqatan chalinayotgani shundan bilinadi
+  const loud = () => page.evaluate(async () => {
+    const s = (window.mavj as unknown as { sound: { ctx: AudioContext; gains: Record<string, GainNode> } }).sound, meter = s.ctx.createAnalyser(), data = new Float32Array(meter.fftSize);
+    for (const g of Object.values(s.gains)) g.connect(meter);
+    let peak = 0;
+    for (const end = performance.now() + 1500; performance.now() < end;) { meter.getFloatTimeDomainData(data); for (const x of data) peak = Math.max(peak, Math.abs(x)); await new Promise((r) => setTimeout(r, 20)); }
+    return peak;
+  });
+  await menu.getByRole('button', { name: "Qanday o'ynaladi?" }).click();
+  await expect(help.locator('li')).toHaveCount(4);
+  await page.keyboard.press('Escape');
+  await expect(help).toBeHidden();
+  await menu.getByRole('button', { name: 'Sozlama' }).click();
+  await expect(settings.getByRole('button', { name: 'Bosh menyu' })).toBeHidden();
+  expect(await loud()).toBeGreaterThan(0.01);
+  await settings.getByLabel('Musiqa').fill('0');
+  await settings.getByLabel('Tovush').fill('0');
+  await expect(settings.locator('output').first()).toHaveText("o'chiq");
+  await page.waitForTimeout(600);
+  expect(await loud()).toBeLessThan(0.001);
+  await settings.getByLabel('Tovush').fill('55');
+  await page.mouse.click(8, 8); // tashqarisini bosish yopadi
+  await expect(settings).toBeHidden();
+  await page.reload();
+  await page.waitForSelector('html[data-ready]');
+  await menu.getByRole('button', { name: 'Sozlama' }).click();
+  await expect(settings.getByLabel('Tovush')).toHaveValue('55');
+  await expect(settings.getByLabel('Musiqa')).toHaveValue('0');
+  // Sozlamadan yo'riqnomaga o'tilsa, ikkitasi ustma-ust qolmaydi
+  await settings.getByRole('button', { name: "Qanday o'ynaladi?" }).click();
+  await expect(settings).toBeHidden();
+  await help.getByRole('button', { name: 'Yopish' }).click();
+  await menu.getByRole('button', { name: 'Kemalarni joylash' }).click();
+  expect(await page.evaluate(() => window.mavj.phase())).toBe('joylash');
+  expect(problems).toEqual([]);
+});
+
 test.describe('telefon', () => {
   const { defaultBrowserType: _, ...phone } = devices['Pixel 7'];
   test.use(phone);
@@ -188,9 +228,10 @@ test.describe('telefon', () => {
     await page.getByRole('button', { name: 'Bosh menyu' }).tap();
     await page.getByRole('button', { name: 'Davom etish' }).tap();
     expect(await page.evaluate(() => [window.mavj.phase(), !!document.fullscreenElement])).toEqual(['jang', true]);
+    await page.getByRole('button', { name: 'Sozlama' }).tap();
     await page.getByRole('button', { name: "To'liq ekran" }).tap();
     await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
-    await page.getByRole('button', { name: 'Sozlama' }).tap();
+    await page.locator('#sozlama').getByRole('button', { name: 'Yopish' }).tap();
 
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(500);
